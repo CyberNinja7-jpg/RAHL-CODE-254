@@ -1,683 +1,740 @@
-"""RAHL modern electric blue and neon green workspace dashboard."""
 import html
-import json
-import time
-from http.server import BaseHTTPRequestHandler, HTTPServer
 
 
 class Dashboard:
-    def __init__(self, db, monitor=None):
-        self.db = db
-        self.monitor = monitor
+
+    AGENTS = [
+        ("Orchestrator", "Coordinates the agent team", "🧠"),
+        ("Architect", "Plans software architecture", "🏗️"),
+        ("Coder", "Writes and modifies code", "💻"),
+        ("Debugger", "Investigates and fixes errors", "🐛"),
+        ("Tester", "Tests application functionality", "🧪"),
+        ("Security", "Reviews security risks", "🔐"),
+        ("Researcher", "Researches technical solutions", "🔎"),
+        ("Code Reviewer", "Reviews code quality", "📝"),
+        ("UI/UX", "Designs application interfaces", "🎨"),
+        ("Performance", "Optimizes application performance", "⚡"),
+        ("Memory", "Organizes project knowledge", "🧠"),
+    ]
+
+    PAGES = [
+        ("dashboard", "Dashboard", "⌂"),
+        ("workspace", "Workspace", "▣"),
+        ("projects", "Projects", "📁"),
+        ("explorer", "Code Explorer", "⌘"),
+        ("agents", "Agent Team", "◈"),
+        ("tasks", "Task Manager", "☷"),
+        ("testing", "Testing Center", "🧪"),
+        ("deployment", "Deployment Center", "🚀"),
+        ("live", "Live Projects", "🌐"),
+        ("logs", "Activity & Logs", "≡"),
+        ("memory", "Memory", "🧠"),
+        ("security", "Security Center", "🔐"),
+        ("performance", "Performance", "⚡"),
+        ("integrations", "Integrations", "🔌"),
+        ("settings", "Settings", "⚙"),
+    ]
 
     def state(self):
         return {
-            "sessions": self.db.query(
-                "SELECT id, goal, status, created_at FROM sessions ORDER BY created_at DESC LIMIT 10"
-            ),
-            "task_counts": self.db.query(
-                "SELECT status, COUNT(*) AS n FROM tasks GROUP BY status"
-            ),
-            "audit": self.db.query(
-                "SELECT ts, actor, action, allowed FROM audit ORDER BY id DESC LIMIT 15"
-            ),
-            "executions": self.monitor.stats() if self.monitor else {},
+            "name": "RAHL",
+            "status": "UI Prototype",
+            "agents": self.AGENTS,
+            "pages": self.PAGES,
         }
 
     def render_text(self):
-        s = self.state()
-        fmt = lambda t: time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(t))
-        out = ["=== RAHL dashboard ===", "", "Recent sessions:"]
-        out += [
-            f"  {r['id']}  {r['status']:<8} {fmt(r['created_at'])}  {r['goal'][:60]}"
-            for r in s["sessions"]
-        ] or ["  (none)"]
-        out += [
-            "",
-            "Tasks: " + (
-                ", ".join(f"{r['status']}={r['n']}" for r in s["task_counts"])
-                or "none"
-            )
-        ]
-        if s["executions"]:
-            out.append("Executions: " + self.monitor.report())
-        out += ["", "Recent audit entries:"]
-        out += [
-            f"  {fmt(r['ts'])}  {'ok ' if r['allowed'] else 'DENIED'} {r['actor']}: {r['action']}"
-            for r in s["audit"]
-        ] or ["  (none)"]
-        return "\n".join(out)
+        return "RAHL AI Development Workspace"
 
     def render_html(self):
-        s = self.state()
 
-        sessions = s["sessions"]
-        audit = s["audit"]
-        task_counts = s["task_counts"]
+        nav = ""
 
-        session_html = "".join(
-            f"""
-            <div class="project-item">
-                <div class="project-icon">◈</div>
-                <div class="project-info">
-                    <div class="project-name">{html.escape(str(r['goal'][:45]))}</div>
-                    <div class="project-status">{html.escape(str(r['status']))}</div>
-                </div>
-            </div>
+        for key, label, icon in self.PAGES:
+
+            nav += f"""
+            <button class="nav-item"
+                    data-page="{key}"
+                    onclick="navigate('{key}')">
+                <span class="nav-icon">{icon}</span>
+                <span>{html.escape(label)}</span>
+            </button>
             """
-            for r in sessions
-        ) or '<div class="muted">No projects yet</div>'
 
-        task_html = "".join(
-            f'<div class="task-row"><span>{html.escape(str(r["status"]))}</span><span>{r["n"]}</span></div>'
-            for r in task_counts
-        ) or '<div class="muted">No tasks yet</div>'
+        agent_cards = ""
 
-        audit_html = "".join(
-            f"""
-            <div class="activity-row">
-                <span class="activity-dot {'green' if r['allowed'] else 'red'}"></span>
+        for name, description, icon in self.AGENTS:
+
+            agent_cards += f"""
+            <div class="agent-card">
+                <div class="agent-icon">{icon}</div>
                 <div>
-                    <div class="activity-title">{html.escape(str(r['action']))}</div>
-                    <div class="activity-sub">{html.escape(str(r['actor']))}</div>
+                    <h3>{html.escape(name)}</h3>
+                    <p>{html.escape(description)}</p>
+                    <span class="badge idle">UI PREVIEW</span>
                 </div>
             </div>
             """
-            for r in audit
-        ) or '<div class="muted">No recent activity</div>'
 
         return f"""
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta http-equiv="refresh" content="30">
-<title>RAHL | AI Workspace</title>
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+
+<title>RAHL AI Studio</title>
 
 <style>
+
 * {{
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
 }}
 
 body {{
-    background: #0B0F14;
-    color: #EAF2F8;
-    font-family: Inter, Segoe UI, Arial, sans-serif;
-    height: 100vh;
-    overflow: hidden;
+    background:#080D14;
+    color:#E8F2FF;
+    font-family:Arial,Helvetica,sans-serif;
 }}
 
-.app {{
-    display: flex;
-    height: 100vh;
+:root {{
+    --blue:#00A3FF;
+    --green:#39FF14;
+    --bg:#080D14;
+    --panel:#101923;
+    --panel2:#131F2D;
+    --border:#203447;
+    --muted:#8FA6BC;
+}}
+
+.layout {{
+    display:flex;
+    min-height:100vh;
 }}
 
 .sidebar {{
-    width: 245px;
-    background: #101720;
-    border-right: 1px solid #263647;
-    padding: 22px 16px;
-    display: flex;
-    flex-direction: column;
+    width:250px;
+    background:#0B1119;
+    border-right:1px solid var(--border);
+    padding:22px 14px;
+    display:flex;
+    flex-direction:column;
+    flex-shrink:0;
 }}
 
 .logo {{
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 35px;
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:10px;
+    margin-bottom:25px;
 }}
 
-.logo-icon {{
-    width: 38px;
-    height: 38px;
-    border-radius: 12px;
-    background: linear-gradient(135deg, #00A3FF, #39FF14);
-    box-shadow: 0 0 18px rgba(0,163,255,.35);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 20px;
-    color: #0B0F14;
-    font-weight: 900;
+.logo-box {{
+    width:42px;
+    height:42px;
+    border-radius:12px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-weight:bold;
+    color:white;
+    background:linear-gradient(135deg,var(--blue),var(--green));
+    box-shadow:0 0 20px #00a3ff33;
 }}
 
-.logo-name {{
-    font-size: 20px;
-    font-weight: 700;
-    letter-spacing: 1px;
+.logo h2 {{
+    font-size:19px;
 }}
 
-.logo-sub {{
-    color: #8FA3B8;
-    font-size: 11px;
-    margin-top: 3px;
+.logo small {{
+    display:block;
+    color:var(--muted);
+    margin-top:4px;
 }}
 
-.section-label {{
-    color: #64798D;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 1.4px;
-    margin: 20px 8px 10px;
+.sidebar-title {{
+    font-size:11px;
+    color:#62778C;
+    text-transform:uppercase;
+    letter-spacing:1.5px;
+    padding:12px;
 }}
 
 .nav-item {{
-    padding: 12px;
-    border-radius: 9px;
-    margin-bottom: 5px;
-    color: #8FA3B8;
-    display: flex;
-    gap: 12px;
-    align-items: center;
-    font-size: 14px;
-    cursor: pointer;
-    transition: .2s;
+    display:flex;
+    gap:12px;
+    align-items:center;
+    padding:12px;
+    width:100%;
+    background:transparent;
+    color:#A9BDCF;
+    border:none;
+    border-radius:9px;
+    text-align:left;
+    cursor:pointer;
+    margin-bottom:3px;
+    font-size:14px;
+    transition:.2s;
 }}
 
 .nav-item:hover {{
-    background: #172635;
-    color: #00A3FF;
+    background:#142333;
+    color:white;
 }}
 
 .nav-item.active {{
-    background: rgba(0,163,255,.12);
-    color: #38BDF8;
-    border: 1px solid rgba(0,163,255,.25);
-    box-shadow: 0 0 12px rgba(0,163,255,.08);
+    background:linear-gradient(90deg,#003858,#122C37);
+    border:1px solid #00A3FF55;
+    color:var(--blue);
+    box-shadow:0 0 15px #00a3ff12;
 }}
 
 .nav-icon {{
-    width: 20px;
-    text-align: center;
+    width:24px;
+    text-align:center;
 }}
 
 .sidebar-bottom {{
-    margin-top: auto;
-    border-top: 1px solid #263647;
-    padding-top: 15px;
+    margin-top:auto;
+    padding:15px 10px;
 }}
 
-.profile {{
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 10px;
+.system-card {{
+    background:#101923;
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:15px;
 }}
 
-.avatar {{
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
-    background: #102C3C;
-    border: 1px solid #00A3FF;
-    box-shadow: 0 0 12px rgba(0,163,255,.2);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: #38BDF8;
+.system-card p {{
+    color:var(--muted);
+    font-size:12px;
+    margin-top:8px;
+}}
+
+.green-dot {{
+    width:8px;
+    height:8px;
+    border-radius:50%;
+    background:var(--green);
+    display:inline-block;
+    box-shadow:0 0 10px var(--green);
 }}
 
 .main {{
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
+    flex:1;
+    min-width:0;
 }}
 
 .topbar {{
-    height: 70px;
-    border-bottom: 1px solid #263647;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 0 26px;
-    background: #101720;
+    height:72px;
+    border-bottom:1px solid var(--border);
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:0 28px;
+    background:#0B1119;
 }}
 
-.top-title {{
-    font-size: 15px;
-    font-weight: 600;
+.topbar-left {{
+    display:flex;
+    align-items:center;
+    gap:12px;
 }}
 
-.top-right {{
-    display: flex;
-    align-items: center;
-    gap: 15px;
+.topbar h3 {{
+    font-size:16px;
 }}
 
-.status-badge {{
-    padding: 7px 12px;
-    background: rgba(57,255,20,.08);
-    border: 1px solid rgba(57,255,20,.25);
-    color: #39FF14;
-    border-radius: 20px;
-    font-size: 12px;
-    box-shadow: 0 0 12px rgba(57,255,20,.08);
+.topbar-right {{
+    display:flex;
+    gap:10px;
+    align-items:center;
 }}
 
-.workspace {{
-    display: flex;
-    flex: 1;
-    overflow: hidden;
+.top-button {{
+    background:#122131;
+    border:1px solid var(--border);
+    color:#DCEBFA;
+    padding:10px 14px;
+    border-radius:8px;
+    cursor:pointer;
 }}
 
-.chat-area {{
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    padding: 30px;
-    overflow-y: auto;
+.top-button:hover {{
+    border-color:var(--blue);
 }}
 
-.welcome {{
-    margin: auto;
-    width: 100%;
-    max-width: 760px;
-    padding-bottom: 50px;
+.content {{
+    padding:30px;
+    max-width:1700px;
+    margin:auto;
 }}
 
-.welcome-icon {{
-    width: 55px;
-    height: 55px;
-    border-radius: 17px;
-    background: rgba(0,163,255,.12);
-    border: 1px solid rgba(0,163,255,.25);
-    box-shadow: 0 0 20px rgba(0,163,255,.15);
-    color: #38BDF8;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 25px;
-    margin-bottom: 25px;
+.page-header {{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:15px;
+    flex-wrap:wrap;
+    margin-bottom:28px;
 }}
 
-.welcome h1 {{
-    font-size: 34px;
-    font-weight: 650;
-    margin-bottom: 12px;
+.page-header h1 {{
+    font-size:27px;
 }}
 
-.welcome h1 span {{
-    background: linear-gradient(90deg, #00A3FF, #39FF14);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    filter: drop-shadow(0 0 10px rgba(0,163,255,.18));
+.page-header p {{
+    color:var(--muted);
+    margin-top:8px;
+    font-size:14px;
 }}
 
-.welcome-text {{
-    color: #8FA3B8;
-    font-size: 15px;
-    line-height: 1.7;
-    margin-bottom: 32px;
+.primary-button {{
+    background:linear-gradient(90deg,var(--blue),#00D9FF);
+    color:#06111B;
+    border:none;
+    padding:13px 18px;
+    border-radius:9px;
+    font-weight:bold;
+    cursor:pointer;
+    box-shadow:0 0 18px #00a3ff25;
 }}
 
-.prompt-box {{
-    background: #151F2B;
-    border: 1px solid #263647;
-    border-radius: 15px;
-    padding: 18px;
-    transition: .2s;
+.primary-button:hover {{
+    box-shadow:0 0 25px #00a3ff55;
 }}
 
-.prompt-box:hover {{
-    border-color: #00A3FF;
-    box-shadow: 0 0 18px rgba(0,163,255,.10);
+.green-button {{
+    background:linear-gradient(90deg,#39FF14,#00E676);
+    color:#07120B;
+    border:none;
+    padding:13px 18px;
+    border-radius:9px;
+    font-weight:bold;
+    cursor:pointer;
 }}
 
-.prompt-box textarea {{
-    width: 100%;
-    background: transparent;
-    border: none;
-    outline: none;
-    color: #EAF2F8;
-    resize: none;
-    font-size: 15px;
-    font-family: inherit;
-    min-height: 80px;
+.grid {{
+    display:grid;
+    gap:20px;
 }}
 
-.prompt-box textarea::placeholder {{
-    color: #64798D;
+.stats-grid {{
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    margin-bottom:25px;
 }}
 
-.prompt-actions {{
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
+.card {{
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:14px;
+    padding:22px;
+    transition:.2s;
 }}
 
-.prompt-tools {{
-    color: #8FA3B8;
-    display: flex;
-    gap: 18px;
-    font-size: 13px;
+.card:hover {{
+    border-color:#00A3FF55;
 }}
 
-.send-button {{
-    background: linear-gradient(135deg, #00A3FF, #38BDF8);
-    border: none;
-    color: #07111A;
-    width: 38px;
-    height: 38px;
-    border-radius: 10px;
-    cursor: pointer;
-    font-size: 18px;
-    font-weight: bold;
-    box-shadow: 0 0 16px rgba(0,163,255,.25);
-    transition: .2s;
+.stat-label {{
+    color:var(--muted);
+    font-size:13px;
 }}
 
-.send-button:hover {{
-    background: #39FF14;
-    box-shadow: 0 0 20px rgba(57,255,20,.30);
+.stat-number {{
+    font-size:30px;
+    margin-top:15px;
 }}
 
-.quick-actions {{
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 12px;
-    margin-top: 18px;
-}}
-
-.quick-card {{
-    background: #151F2B;
-    border: 1px solid #263647;
-    border-radius: 12px;
-    padding: 15px;
-    cursor: pointer;
-    transition: .2s;
-}}
-
-.quick-card:hover {{
-    background: #172635;
-    border-color: #00A3FF;
-    box-shadow: 0 0 15px rgba(0,163,255,.10);
-    transform: translateY(-2px);
-}}
-
-.quick-card-title {{
-    font-size: 13px;
-    font-weight: 600;
-    margin-bottom: 6px;
-    color: #EAF2F8;
-}}
-
-.quick-card-desc {{
-    font-size: 12px;
-    color: #8FA3B8;
-}}
-
-.right-panel {{
-    width: 290px;
-    border-left: 1px solid #263647;
-    background: #101720;
-    padding: 23px 18px;
-    overflow-y: auto;
-}}
-
-.panel-heading {{
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 20px;
-}}
-
-.panel-heading h3 {{
-    font-size: 14px;
-    font-weight: 600;
-}}
-
-.small-badge {{
-    font-size: 11px;
-    color: #38BDF8;
-    background: rgba(0,163,255,.08);
-    border: 1px solid rgba(0,163,255,.18);
-    padding: 5px 8px;
-    border-radius: 6px;
-}}
-
-.agent-card {{
-    background: #151F2B;
-    border: 1px solid #263647;
-    border-radius: 12px;
-    padding: 14px;
-    margin-bottom: 10px;
-    transition: .2s;
-}}
-
-.agent-card:hover {{
-    border-color: rgba(0,163,255,.35);
-    box-shadow: 0 0 12px rgba(0,163,255,.06);
-}}
-
-.agent-top {{
-    display: flex;
-    align-items: center;
-    gap: 12px;
-}}
-
-.agent-icon {{
-    width: 36px;
-    height: 36px;
-    border-radius: 10px;
-    background: rgba(0,163,255,.10);
-    border: 1px solid rgba(0,163,255,.20);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: #38BDF8;
-}}
-
-.agent-name {{
-    font-size: 13px;
-    font-weight: 600;
-}}
-
-.agent-description {{
-    font-size: 11px;
-    color: #8FA3B8;
-    margin-top: 4px;
-}}
-
-.agent-status {{
-    margin-left: auto;
-    font-size: 10px;
-    color: #39FF14;
-}}
-
-.divider {{
-    height: 1px;
-    background: #263647;
-    margin: 25px 0;
-}}
-
-.task-row {{
-    display: flex;
-    justify-content: space-between;
-    padding: 10px 2px;
-    color: #8FA3B8;
-    font-size: 13px;
-    border-bottom: 1px solid #263647;
-}}
-
-.activity-row {{
-    display: flex;
-    gap: 12px;
-    align-items: flex-start;
-    margin-bottom: 17px;
-}}
-
-.activity-dot {{
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    margin-top: 5px;
+.blue {{
+    color:var(--blue);
 }}
 
 .green {{
-    background: #39FF14;
-    box-shadow: 0 0 10px rgba(57,255,20,.4);
+    color:var(--green);
 }}
 
-.red {{
-    background: #FF5C5C;
-    box-shadow: 0 0 10px rgba(255,92,92,.2);
+.section {{
+    margin-top:28px;
 }}
 
-.activity-title {{
-    font-size: 12px;
-    color: #D0DCE8;
+.section-heading {{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:18px;
+    gap:15px;
 }}
 
-.activity-sub {{
-    font-size: 11px;
-    color: #8FA3B8;
-    margin-top: 4px;
+.section-heading h2 {{
+    font-size:18px;
 }}
 
-.muted {{
-    color: #64798D;
-    font-size: 12px;
-    padding: 10px 0;
+.section-heading span {{
+    color:var(--muted);
+    font-size:13px;
 }}
 
-.bottom-bar {{
-    border-top: 1px solid #263647;
-    background: #101720;
-    padding: 12px 25px;
-    display: flex;
-    align-items: center;
-    gap: 20px;
-    min-height: 48px;
+.two-grid {{
+    grid-template-columns:2fr 1fr;
 }}
 
-.bottom-item {{
-    font-size: 12px;
-    color: #8FA3B8;
-    cursor: pointer;
-    transition: .2s;
+.three-grid {{
+    grid-template-columns:repeat(3,minmax(0,1fr));
 }}
 
-.bottom-item:hover {{
-    color: #39FF14;
+.agent-grid {{
+    grid-template-columns:repeat(3,minmax(0,1fr));
 }}
 
-.bottom-item.active {{
-    color: #00A3FF;
+.agent-card {{
+    display:flex;
+    gap:15px;
+    align-items:flex-start;
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:13px;
+    padding:18px;
+    transition:.2s;
 }}
 
-@media(max-width:1100px) {{
-    .right-panel {{
-        width: 240px;
+.agent-card:hover {{
+    border-color:var(--blue);
+    transform:translateY(-2px);
+}}
+
+.agent-icon {{
+    width:45px;
+    height:45px;
+    background:#142536;
+    border:1px solid #203447;
+    border-radius:12px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:20px;
+    flex-shrink:0;
+}}
+
+.agent-card h3 {{
+    font-size:15px;
+}}
+
+.agent-card p {{
+    color:var(--muted);
+    font-size:12px;
+    line-height:1.6;
+    margin:8px 0;
+}}
+
+.badge {{
+    display:inline-block;
+    font-size:10px;
+    padding:6px 8px;
+    border-radius:20px;
+}}
+
+.idle {{
+    background:#132333;
+    color:var(--blue);
+    border:1px solid #00a3ff33;
+}}
+
+.project-card {{
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:14px;
+    overflow:hidden;
+}}
+
+.project-preview {{
+    height:140px;
+    background:linear-gradient(135deg,#0D263B,#0C1521,#14302B);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:35px;
+}}
+
+.project-body {{
+    padding:18px;
+}}
+
+.project-body p {{
+    color:var(--muted);
+    font-size:13px;
+    margin-top:10px;
+    line-height:1.6;
+}}
+
+.table {{
+    width:100%;
+    border-collapse:collapse;
+}}
+
+.table th,
+.table td {{
+    padding:15px;
+    border-bottom:1px solid var(--border);
+    text-align:left;
+    font-size:13px;
+}}
+
+.table th {{
+    color:var(--muted);
+    font-weight:normal;
+}}
+
+.table td {{
+    color:#D7E6F5;
+}}
+
+.activity-item {{
+    display:flex;
+    gap:15px;
+    padding:16px 0;
+    border-bottom:1px solid var(--border);
+}}
+
+.activity-icon {{
+    width:35px;
+    height:35px;
+    background:#142333;
+    border-radius:10px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+}}
+
+.activity-item p {{
+    font-size:13px;
+    line-height:1.6;
+}}
+
+.activity-item small {{
+    display:block;
+    color:var(--muted);
+    margin-top:6px;
+}}
+
+.workspace-box {{
+    background:#101923;
+    border:1px solid var(--border);
+    border-radius:15px;
+    padding:30px;
+    min-height:400px;
+}}
+
+.prompt-box {{
+    width:100%;
+    background:#080D14;
+    border:1px solid #263E54;
+    border-radius:12px;
+    padding:20px;
+    margin-top:20px;
+}}
+
+.prompt-box textarea {{
+    width:100%;
+    min-height:130px;
+    background:transparent;
+    border:none;
+    outline:none;
+    resize:vertical;
+    color:white;
+    font-size:15px;
+}}
+
+.prompt-box textarea::placeholder {{
+    color:#71869B;
+}}
+
+.prompt-actions {{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:10px;
+}}
+
+.prompt-actions button {{
+    margin-top:10px;
+}}
+
+.quick-action {{
+    background:#122131;
+    border:1px solid var(--border);
+    color:#D7E6F5;
+    border-radius:10px;
+    padding:15px;
+    cursor:pointer;
+    text-align:left;
+}}
+
+.quick-action:hover {{
+    border-color:var(--blue);
+}}
+
+.placeholder {{
+    background:#101923;
+    border:1px dashed #294257;
+    border-radius:14px;
+    padding:30px;
+    text-align:center;
+    color:var(--muted);
+    line-height:1.8;
+}}
+
+.placeholder h2 {{
+    color:#E8F2FF;
+    margin-bottom:12px;
+}}
+
+.search {{
+    background:#101923;
+    border:1px solid var(--border);
+    color:white;
+    padding:12px;
+    border-radius:9px;
+    width:100%;
+    outline:none;
+}}
+
+.search:focus {{
+    border-color:var(--blue);
+}}
+
+.progress {{
+    background:#1A2A38;
+    height:7px;
+    border-radius:20px;
+    overflow:hidden;
+    margin-top:15px;
+}}
+
+.progress-bar {{
+    height:100%;
+    background:linear-gradient(90deg,var(--blue),var(--green));
+    width:0%;
+}}
+
+.terminal {{
+    background:#060A10;
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:20px;
+    color:#39FF14;
+    font-family:monospace;
+    min-height:200px;
+    line-height:1.8;
+}}
+
+.terminal-title {{
+    color:#8FA6BC;
+    margin-bottom:12px;
+}}
+
+.hidden {{
+    display:none;
+}}
+
+.footer {{
+    color:#62778C;
+    font-size:12px;
+    padding:25px;
+    text-align:center;
+}}
+
+@media(max-width:1200px) {{
+    .stats-grid {{
+        grid-template-columns:repeat(2,minmax(0,1fr));
+    }}
+
+    .agent-grid,
+    .three-grid {{
+        grid-template-columns:repeat(2,minmax(0,1fr));
     }}
 }}
 
 @media(max-width:850px) {{
-    .right-panel {{
-        display: none;
-    }}
     .sidebar {{
-        width: 190px;
+        width:75px;
+        padding:15px 8px;
+    }}
+
+    .logo h2,
+    .logo small,
+    .nav-item span:not(.nav-icon),
+    .sidebar-title,
+    .sidebar-bottom {{
+        display:none;
+    }}
+
+    .logo {{
+        justify-content:center;
+    }}
+
+    .nav-item {{
+        justify-content:center;
+    }}
+
+    .two-grid {{
+        grid-template-columns:1fr;
+    }}
+
+    .content {{
+        padding:20px;
     }}
 }}
 
 @media(max-width:600px) {{
-    .sidebar {{
-        width: 65px;
-        padding: 15px 8px;
+    .stats-grid,
+    .agent-grid,
+    .three-grid {{
+        grid-template-columns:1fr;
     }}
-    .logo-name,.logo-sub,.nav-label,.section-label,.profile-info {{
-        display: none;
+
+    .topbar {{
+        padding:0 15px;
     }}
-    .logo {{
-        justify-content: center;
-    }}
-    .nav-item {{
-        justify-content: center;
-        padding: 12px 5px;
-    }}
-    .chat-area {{
-        padding: 20px;
-    }}
-    .welcome h1 {{
-        font-size: 26px;
-    }}
-    .quick-actions {{
-        grid-template-columns: 1fr;
+
+    .content {{
+        padding:15px;
     }}
 }}
+
 </style>
 </head>
 
 <body>
-<div class="app">
+
+<div class="layout">
 
     <aside class="sidebar">
 
         <div class="logo">
-            <div class="logo-icon">R</div>
+            <div class="logo-box">R</div>
             <div>
-                <div class="logo-name">RAHL</div>
-                <div class="logo-sub">AI DEVELOPMENT</div>
+                <h2>RAHL</h2>
+                <small>AI Development Studio</small>
             </div>
         </div>
 
-        <div class="nav-item active">
-            <span class="nav-icon">✚</span>
-            <span class="nav-label">New Workspace</span>
-        </div>
+        <div class="sidebar-title">Main Workspace</div>
 
-        <div class="section-label">WORKSPACE</div>
-
-        <div class="nav-item">
-            <span class="nav-icon">◈</span>
-            <span class="nav-label">Projects</span>
-        </div>
-
-        <div class="nav-item">
-            <span class="nav-icon">⌘</span>
-            <span class="nav-label">Agent Teams</span>
-        </div>
-
-        <div class="nav-item">
-            <span class="nav-icon">▤</span>
-            <span class="nav-label">Code Explorer</span>
-        </div>
-
-        <div class="nav-item">
-            <span class="nav-icon">☷</span>
-            <span class="nav-label">Tasks</span>
-        </div>
-
-        <div class="section-label">MANAGEMENT</div>
-
-        <div class="nav-item">
-            <span class="nav-icon">◷</span>
-            <span class="nav-label">History</span>
-        </div>
-
-        <div class="nav-item">
-            <span class="nav-icon">◉</span>
-            <span class="nav-label">Memory</span>
-        </div>
-
-        <div class="nav-item">
-            <span class="nav-icon">⚙</span>
-            <span class="nav-label">Settings</span>
-        </div>
+        {nav}
 
         <div class="sidebar-bottom">
-            <div class="profile">
-                <div class="avatar">R</div>
-                <div class="profile-info">
-                    <div style="font-size:13px;font-weight:600">RAHL</div>
-                    <div style="font-size:11px;color:#8FA3B8;margin-top:4px">AI Coding System</div>
-                </div>
+            <div class="system-card">
+                <span class="green-dot"></span>
+                <strong style="margin-left:8px;font-size:12px">
+                    UI Prototype
+                </strong>
+                <p>Interface preview mode</p>
             </div>
         </div>
 
@@ -686,254 +743,601 @@ body {{
     <main class="main">
 
         <header class="topbar">
-            <div class="top-title">AI Workspace</div>
-            <div class="top-right">
-                <div class="status-badge">● System Ready</div>
+
+            <div class="topbar-left">
+                <h3 id="top-title">RAHL Dashboard</h3>
             </div>
+
+            <div class="topbar-right">
+
+                <button class="top-button"
+                        onclick="navigate('settings')">
+                    ⚙
+                </button>
+
+                <button class="top-button">
+                    ◉
+                </button>
+
+            </div>
+
         </header>
 
-        <div class="workspace">
+        <div class="content" id="page-content"></div>
 
-            <section class="chat-area">
-
-                <div class="welcome">
-
-                    <div class="welcome-icon">✦</div>
-
-                    <h1>Welcome to <span>RAHL</span></h1>
-
-                    <p class="welcome-text">
-                        Your AI development workspace.
-                        Describe what you want to build, and let RAHL
-                        coordinate the development process.
-                    </p>
-
-                    <div class="prompt-box">
-                        <textarea id="goal" placeholder="Describe the application, system or project you want RAHL to build..."></textarea>
-
-                        <div class="prompt-actions">
-                            <div class="prompt-tools">
-                                <span>＋ Attach files</span>
-                                <span>⌘ Tools</span>
-                            </div>
-                            <button class="send-button" title="Send">↑</button>
-                        </div>
-                    </div>
-
-                    <div class="quick-actions">
-
-                        <div class="quick-card">
-                            <div class="quick-card-title">◈ Build an application</div>
-                            <div class="quick-card-desc">Create a new application from scratch</div>
-                        </div>
-
-                        <div class="quick-card">
-                            <div class="quick-card-title">⌘ Analyze a project</div>
-                            <div class="quick-card-desc">Inspect an existing codebase</div>
-                        </div>
-
-                        <div class="quick-card">
-                            <div class="quick-card-title">⚒ Debug code</div>
-                            <div class="quick-card-desc">Find and resolve technical problems</div>
-                        </div>
-
-                        <div class="quick-card">
-                            <div class="quick-card-title">⬆ Improve a project</div>
-                            <div class="quick-card-desc">Upgrade and optimize existing software</div>
-                        </div>
-
-                    </div>
-
-                </div>
-
-            </section>
-
-            <aside class="right-panel">
-
-                <div class="panel-heading">
-                    <h3>Agent Team</h3>
-                    <span class="small-badge">10 Agents</span>
-                </div>
-
-                <div class="agent-card">
-                    <div class="agent-top">
-                        <div class="agent-icon">◈</div>
-                        <div>
-                            <div class="agent-name">Architect</div>
-                            <div class="agent-description">System design</div>
-                        </div>
-                        <div class="agent-status">Idle</div>
-                    </div>
-                </div>
-
-                <div class="agent-card">
-                    <div class="agent-top">
-                        <div class="agent-icon">⌘</div>
-                        <div>
-                            <div class="agent-name">Coder</div>
-                            <div class="agent-description">Code development</div>
-                        </div>
-                        <div class="agent-status">Idle</div>
-                    </div>
-                </div>
-
-                <div class="agent-card">
-                    <div class="agent-top">
-                        <div class="agent-icon">⚒</div>
-                        <div>
-                            <div class="agent-name">Debugger</div>
-                            <div class="agent-description">Problem solving</div>
-                        </div>
-                        <div class="agent-status">Idle</div>
-                    </div>
-                </div>
-
-                <div class="agent-card">
-                    <div class="agent-top">
-                        <div class="agent-icon">✓</div>
-                        <div>
-                            <div class="agent-name">Tester</div>
-                            <div class="agent-description">Testing & QA</div>
-                        </div>
-                        <div class="agent-status">Idle</div>
-                    </div>
-                </div>
-
-                <div class="agent-card">
-                    <div class="agent-top">
-                        <div class="agent-icon">◉</div>
-                        <div>
-                            <div class="agent-name">Security</div>
-                            <div class="agent-description">Security analysis</div>
-                        </div>
-                        <div class="agent-status">Idle</div>
-                    </div>
-                </div>
-
-                <div class="agent-card">
-                    <div class="agent-top">
-                        <div class="agent-icon">⌕</div>
-                        <div>
-                            <div class="agent-name">Researcher</div>
-                            <div class="agent-description">Research & discovery</div>
-                        </div>
-                        <div class="agent-status">Idle</div>
-                    </div>
-                </div>
-
-                <div class="agent-card">
-                    <div class="agent-top">
-                        <div class="agent-icon">▤</div>
-                        <div>
-                            <div class="agent-name">Code Reviewer</div>
-                            <div class="agent-description">Code quality</div>
-                        </div>
-                        <div class="agent-status">Idle</div>
-                    </div>
-                </div>
-
-                <div class="agent-card">
-                    <div class="agent-top">
-                        <div class="agent-icon">✧</div>
-                        <div>
-                            <div class="agent-name">UI/UX Designer</div>
-                            <div class="agent-description">Interface design</div>
-                        </div>
-                        <div class="agent-status">Idle</div>
-                    </div>
-                </div>
-
-                <div class="agent-card">
-                    <div class="agent-top">
-                        <div class="agent-icon">↗</div>
-                        <div>
-                            <div class="agent-name">Performance</div>
-                            <div class="agent-description">Optimization</div>
-                        </div>
-                        <div class="agent-status">Idle</div>
-                    </div>
-                </div>
-
-                <div class="agent-card">
-                    <div class="agent-top">
-                        <div class="agent-icon">◷</div>
-                        <div>
-                            <div class="agent-name">Memory</div>
-                            <div class="agent-description">Project knowledge</div>
-                        </div>
-                        <div class="agent-status">Idle</div>
-                    </div>
-                </div>
-
-                <div class="divider"></div>
-
-                <div class="panel-heading">
-                    <h3>Task Overview</h3>
-                </div>
-
-                {task_html}
-
-                <div class="divider"></div>
-
-                <div class="panel-heading">
-                    <h3>Recent Activity</h3>
-                </div>
-
-                {audit_html}
-
-                <div class="divider"></div>
-
-                <div class="panel-heading">
-                    <h3>Recent Projects</h3>
-                </div>
-
-                {session_html}
-
-            </aside>
-
+        <div class="footer">
+            RAHL AI Studio · UI Prototype · Backend not connected
         </div>
-
-        <footer class="bottom-bar">
-            <div class="bottom-item active">◉ Workspace</div>
-            <div class="bottom-item">⌘ Agents</div>
-            <div class="bottom-item">▤ Logs</div>
-            <div class="bottom-item">✓ Tests</div>
-            <div class="bottom-item">⌨ Terminal</div>
-        </footer>
 
     </main>
 
 </div>
+
+<script>
+
+const pageTitles = {{
+    dashboard:"Dashboard",
+    workspace:"Workspace",
+    projects:"Projects",
+    explorer:"Code Explorer",
+    agents:"Agent Team",
+    tasks:"Task Manager",
+    testing:"Testing Center",
+    deployment:"Deployment Center",
+    live:"Live Projects",
+    logs:"Activity & Logs",
+    memory:"Memory",
+    security:"Security Center",
+    performance:"Performance",
+    integrations:"Integrations",
+    settings:"Settings"
+}};
+
+function navigate(page) {{
+
+    document.querySelectorAll(".nav-item").forEach(item => {{
+        item.classList.remove("active");
+    }});
+
+    const active = document.querySelector(
+        '[data-page="' + page + '"]'
+    );
+
+    if(active) active.classList.add("active");
+
+    document.getElementById("top-title").innerText =
+        "RAHL · " + pageTitles[page];
+
+    renderPage(page);
+
+    window.location.hash = page;
+}}
+
+function renderPage(page) {{
+
+    const content = document.getElementById("page-content");
+
+    if(page === "dashboard") {{
+        content.innerHTML = dashboardPage();
+    }}
+    else if(page === "workspace") {{
+        content.innerHTML = workspacePage();
+    }}
+    else if(page === "agents") {{
+        content.innerHTML = agentsPage();
+    }}
+    else {{
+        content.innerHTML = genericPage(page);
+    }}
+}}
+
+function dashboardPage() {{
+
+    return `
+    <div class="page-header">
+        <div>
+            <h1>Welcome to RAHL ⚡</h1>
+            <p>Your AI-powered software development studio.</p>
+        </div>
+
+        <button class="primary-button"
+                onclick="navigate('workspace')">
+            + New Workspace
+        </button>
+    </div>
+
+    <div class="grid stats-grid">
+
+        <div class="card">
+            <div class="stat-label">Projects</div>
+            <div class="stat-number blue">--</div>
+        </div>
+
+        <div class="card">
+            <div class="stat-label">Agents</div>
+            <div class="stat-number green">11</div>
+        </div>
+
+        <div class="card">
+            <div class="stat-label">Tasks</div>
+            <div class="stat-number blue">--</div>
+        </div>
+
+        <div class="card">
+            <div class="stat-label">Live Applications</div>
+            <div class="stat-number green">--</div>
+        </div>
+
+    </div>
+
+    <div class="grid two-grid">
+
+        <div class="card">
+
+            <div class="section-heading">
+                <h2>Start Building</h2>
+            </div>
+
+            <div class="workspace-box">
+
+                <h2>What do you want RAHL to build?</h2>
+
+                <p style="color:#8FA6BC;margin-top:10px">
+                    Describe an application, feature or project.
+                </p>
+
+                <div class="prompt-box">
+
+                    <textarea placeholder="Describe the application you want to build..."></textarea>
+
+                    <div class="prompt-actions">
+
+                        <button class="top-button">
+                            + Attach
+                        </button>
+
+                        <button class="primary-button"
+                                onclick="navigate('workspace')">
+                            Open Workspace →
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="card">
+
+            <div class="section-heading">
+                <h2>Quick Access</h2>
+            </div>
+
+            <div class="grid">
+
+                <button class="quick-action"
+                        onclick="navigate('projects')">
+                    📁 &nbsp; Projects
+                </button>
+
+                <button class="quick-action"
+                        onclick="navigate('agents')">
+                    ◈ &nbsp; Agent Team
+                </button>
+
+                <button class="quick-action"
+                        onclick="navigate('deployment')">
+                    🚀 &nbsp; Deployment Center
+                </button>
+
+                <button class="quick-action"
+                        onclick="navigate('testing')">
+                    🧪 &nbsp; Testing Center
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="section">
+
+        <div class="section-heading">
+            <h2>Agent Team</h2>
+            <span>11 agents · Preview</span>
+        </div>
+
+        <div class="grid three-grid">
+            ${agentMiniCards()}
+        </div>
+
+    </div>
+
+    <div class="section">
+
+        <div class="section-heading">
+            <h2>Recent Activity</h2>
+        </div>
+
+        <div class="card">
+
+            <div class="activity-item">
+                <div class="activity-icon">⚡</div>
+                <div>
+                    <p>RAHL interface prototype is ready for exploration.</p>
+                    <small>UI preview</small>
+                </div>
+            </div>
+
+            <div class="activity-item">
+                <div class="activity-icon">🎨</div>
+                <div>
+                    <p>Electric blue and neon green theme enabled.</p>
+                    <small>Design system</small>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+    `;
+}}
+
+function workspacePage() {{
+
+    return `
+    <div class="page-header">
+
+        <div>
+            <h1>Workspace</h1>
+            <p>AI-powered application development environment.</p>
+        </div>
+
+    </div>
+
+    <div class="workspace-box">
+
+        <h2>What are we building today?</h2>
+
+        <p style="color:#8FA6BC;margin-top:10px">
+            Describe your project or coding task.
+        </p>
+
+        <div class="prompt-box">
+
+            <textarea id="workspace-prompt"
+                placeholder="Describe your application, feature or coding task..."></textarea>
+
+            <div class="prompt-actions">
+
+                <div>
+                    <button class="top-button">
+                        + Files
+                    </button>
+
+                    <button class="top-button">
+                        Tools
+                    </button>
+                </div>
+
+                <button class="primary-button">
+                    ▶ Start
+                </button>
+
+            </div>
+
+        </div>
+
+        <div class="section">
+
+            <div class="section-heading">
+                <h2>Quick Actions</h2>
+            </div>
+
+            <div class="grid three-grid">
+
+                <button class="quick-action">
+                    🏗️ Build Application
+                </button>
+
+                <button class="quick-action">
+                    🐛 Debug Code
+                </button>
+
+                <button class="quick-action">
+                    🧪 Run Tests
+                </button>
+
+                <button class="quick-action">
+                    🎨 Design Interface
+                </button>
+
+                <button class="quick-action">
+                    🔐 Security Review
+                </button>
+
+                <button class="quick-action">
+                    🚀 Prepare Deployment
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="section">
+
+        <div class="section-heading">
+            <h2>Development Panels</h2>
+        </div>
+
+        <div class="grid three-grid">
+
+            <button class="quick-action"
+                    onclick="navigate('explorer')">
+                📁 Code Explorer
+            </button>
+
+            <button class="quick-action"
+                    onclick="navigate('testing')">
+                🧪 Testing
+            </button>
+
+            <button class="quick-action"
+                    onclick="navigate('logs')">
+                📜 Logs
+            </button>
+
+            <button class="quick-action"
+                    onclick="navigate('deployment')">
+                🚀 Deployment
+            </button>
+
+            <button class="quick-action"
+                    onclick="navigate('agents')">
+                ◈ Agents
+            </button>
+
+            <button class="quick-action"
+                    onclick="navigate('tasks')">
+                ☷ Tasks
+            </button>
+
+        </div>
+
+    </div>
+    `;
+}}
+
+function agentMiniCards() {{
+
+    const agents = [
+        ["Orchestrator","🧠"],
+        ["Architect","🏗️"],
+        ["Coder","💻"],
+        ["Debugger","🐛"],
+        ["Tester","🧪"],
+        ["Security","🔐"]
+    ];
+
+    return agents.map(agent => `
+        <div class="agent-card">
+            <div class="agent-icon">${agent[1]}</div>
+            <div>
+                <h3>${agent[0]}</h3>
+                <p>Agent UI preview</p>
+                <span class="badge idle">PREVIEW</span>
+            </div>
+        </div>
+    `).join("");
+}}
+
+function agentsPage() {{
+
+    const agents = [
+        ["Orchestrator","Coordinates the team","🧠"],
+        ["Architect","Plans application architecture","🏗️"],
+        ["Coder","Writes application code","💻"],
+        ["Debugger","Investigates errors","🐛"],
+        ["Tester","Tests applications","🧪"],
+        ["Security","Security analysis","🔐"],
+        ["Researcher","Technical research","🔎"],
+        ["Code Reviewer","Reviews code quality","📝"],
+        ["UI/UX","Designs interfaces","🎨"],
+        ["Performance","Performance optimization","⚡"],
+        ["Memory","Project knowledge","🧠"]
+    ];
+
+    return `
+    <div class="page-header">
+        <div>
+            <h1>Agent Team</h1>
+            <p>Explore RAHL's proposed AI agent team.</p>
+        </div>
+    </div>
+
+    <div class="grid agent-grid">
+
+        ${agents.map(agent => `
+            <div class="agent-card">
+
+                <div class="agent-icon">${agent[2]}</div>
+
+                <div>
+                    <h3>${agent[0]}</h3>
+                    <p>${agent[1]}</p>
+                    <span class="badge idle">UI PREVIEW</span>
+                </div>
+
+            </div>
+        `).join("")}
+
+    </div>
+    `;
+}}
+
+function genericPage(page) {{
+
+    const content = {{
+
+        projects: `
+            <div class="placeholder">
+                <h2>📁 Project Manager</h2>
+                Project cards, project search, filters,
+                project details and project actions
+                will be designed here.
+            </div>
+        `,
+
+        explorer: `
+            <div class="placeholder">
+                <h2>⌘ Code Explorer</h2>
+                File tree, folders, code navigation,
+                file preview and search.
+            </div>
+        `,
+
+        tasks: `
+            <div class="placeholder">
+                <h2>☷ Task Manager</h2>
+                Queued tasks, in-progress tasks,
+                review and completed task boards.
+            </div>
+        `,
+
+        testing: `
+            <div class="placeholder">
+                <h2>🧪 Testing Center</h2>
+                Test results, test history,
+                test categories and quality indicators.
+            </div>
+        `,
+
+        deployment: `
+            <div class="placeholder">
+                <h2>🚀 Deployment Center</h2>
+                Deployment cards, build status,
+                deployment history and hosting controls.
+            </div>
+        `,
+
+        live: `
+            <div class="placeholder">
+                <h2>🌐 Live Projects</h2>
+                Published applications, live URLs,
+                preview cards and project links.
+            </div>
+        `,
+
+        logs: `
+            <div class="placeholder">
+                <h2>📜 Activity & Logs</h2>
+                Activity timelines, agent logs,
+                build history and errors.
+            </div>
+        `,
+
+        memory: `
+            <div class="placeholder">
+                <h2>🧠 Memory</h2>
+                Project memories, knowledge,
+                stored experiences and search.
+            </div>
+        `,
+
+        security: `
+            <div class="placeholder">
+                <h2>🔐 Security Center</h2>
+                Security reports, vulnerabilities,
+                alerts and risk indicators.
+            </div>
+        `,
+
+        performance: `
+            <div class="placeholder">
+                <h2>⚡ Performance</h2>
+                Performance indicators,
+                optimization reports and metrics.
+            </div>
+        `,
+
+        integrations: `
+            <div class="placeholder">
+                <h2>🔌 Integrations</h2>
+                Integration cards, service connections
+                and external tools.
+            </div>
+        `,
+
+        settings: `
+            <div class="placeholder">
+                <h2>⚙️ Settings</h2>
+                Workspace, editor, appearance,
+                preferences and configuration UI.
+            </div>
+        `
+
+    }};
+
+    return `
+    <div class="page-header">
+        <div>
+            <h1>${pageTitles[page]}</h1>
+            <p>RAHL interface preview.</p>
+        </div>
+    </div>
+
+    ${content[page] || ""}
+    `;
+}}
+
+const initialPage = window.location.hash.replace("#","");
+
+navigate(
+    pageTitles[initialPage]
+        ? initialPage
+        : "dashboard"
+);
+
+</script>
+
 </body>
 </html>
 """
 
-    def serve(self, port=8765, host="127.0.0.1"):
-        dash = self
+    def serve(self):
+        from http.server import HTTPServer, BaseHTTPRequestHandler
+
+        dashboard = self
 
         class Handler(BaseHTTPRequestHandler):
+
             def do_GET(self):
-                if self.path.startswith("/api/state"):
-                    body = json.dumps(dash.state(), default=str).encode()
-                    ctype = "application/json"
-                else:
-                    body = dash.render_html().encode()
-                    ctype = "text/html; charset=utf-8"
+
+                body = dashboard.render_html().encode("utf-8")
 
                 self.send_response(200)
-                self.send_header("Content-Type", ctype)
-                self.send_header("Content-Length", str(len(body)))
+                self.send_header(
+                    "Content-Type",
+                    "text/html; charset=utf-8"
+                )
+                self.send_header(
+                    "Content-Length",
+                    str(len(body))
+                )
                 self.end_headers()
+
                 self.wfile.write(body)
 
             def log_message(self, *args):
                 pass
 
-        server = HTTPServer((host, port), Handler)
-        print(f"Dashboard on http://{host}:{port} (Ctrl+C to stop)")
-        try:
-            server.serve_forever()
-        except KeyboardInterrupt:
-            pass
-        finally:
-            server.server_close()
+        server = HTTPServer(("127.0.0.1", 8080), Handler)
+
+        print("RAHL UI running at http://127.0.0.1:8080")
+
+        server.serve_forever()
