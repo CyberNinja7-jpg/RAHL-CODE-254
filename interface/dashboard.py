@@ -1,4 +1,4 @@
-"""RAHL modern dark workspace dashboard."""
+"""RAHL modern electric blue and neon green workspace dashboard."""
 import html
 import json
 import time
@@ -103,8 +103,8 @@ class Dashboard:
 }}
 
 body {{
-    background: #17191f;
-    color: #e4e7ec;
+    background: #0B0F14;
+    color: #EAF2F8;
     font-family: Inter, Segoe UI, Arial, sans-serif;
     height: 100vh;
     overflow: hidden;
@@ -117,8 +117,8 @@ body {{
 
 .sidebar {{
     width: 245px;
-    background: #1c1f26;
-    border-right: 1px solid #2b2e36;
+    background: #101720;
+    border-right: 1px solid #263647;
     padding: 22px 16px;
     display: flex;
     flex-direction: column;
@@ -135,12 +135,14 @@ body {{
     width: 38px;
     height: 38px;
     border-radius: 12px;
-    background: #5269a8;
+    background: linear-gradient(135deg, #00A3FF, #39FF14);
+    box-shadow: 0 0 18px rgba(0,163,255,.35);
     display: flex;
     align-items: center;
     justify-content: center;
     font-size: 20px;
-    color: white;
+    color: #0B0F14;
+    font-weight: 900;
 }}
 
 .logo-name {{
@@ -150,13 +152,13 @@ body {{
 }}
 
 .logo-sub {{
-    color: #9299a8;
+    color: #8FA3B8;
     font-size: 11px;
     margin-top: 3px;
 }}
 
 .section-label {{
-    color: #777f8f;
+    color: #64798D;
     font-size: 11px;
     font-weight: 700;
     letter-spacing: 1.4px;
@@ -167,22 +169,25 @@ body {{
     padding: 12px;
     border-radius: 9px;
     margin-bottom: 5px;
-    color: #aab1be;
+    color: #8FA3B8;
     display: flex;
     gap: 12px;
     align-items: center;
     font-size: 14px;
     cursor: pointer;
+    transition: .2s;
 }}
 
 .nav-item:hover {{
-    background: #292d36;
-    color: white;
+    background: #172635;
+    color: #00A3FF;
 }}
 
 .nav-item.active {{
-    background: #30394b;
-    color: #dce5ff;
+    background: rgba(0,163,255,.12);
+    color: #38BDF8;
+    border: 1px solid rgba(0,163,255,.25);
+    box-shadow: 0 0 12px rgba(0,163,255,.08);
 }}
 
 .nav-icon {{
@@ -192,7 +197,7 @@ body {{
 
 .sidebar-bottom {{
     margin-top: auto;
-    border-top: 1px solid #2b2e36;
+    border-top: 1px solid #263647;
     padding-top: 15px;
 }}
 
@@ -207,10 +212,13 @@ body {{
     width: 36px;
     height: 36px;
     border-radius: 50%;
-    background: #465573;
+    background: #102C3C;
+    border: 1px solid #00A3FF;
+    box-shadow: 0 0 12px rgba(0,163,255,.2);
     display: flex;
     align-items: center;
     justify-content: center;
+    color: #38BDF8;
 }}
 
 .main {{
@@ -222,12 +230,12 @@ body {{
 
 .topbar {{
     height: 70px;
-    border-bottom: 1px solid #2b2e36;
+    border-bottom: 1px solid #263647;
     display: flex;
     justify-content: space-between;
     align-items: center;
     padding: 0 26px;
-    background: #1b1e25;
+    background: #101720;
 }}
 
 .top-title {{
@@ -243,11 +251,12 @@ body {{
 
 .status-badge {{
     padding: 7px 12px;
-    background: #26352f;
-    border: 1px solid #354a40;
-    color: #89c6a3;
+    background: rgba(57,255,20,.08);
+    border: 1px solid rgba(57,255,20,.25);
+    color: #39FF14;
     border-radius: 20px;
     font-size: 12px;
+    box-shadow: 0 0 12px rgba(57,255,20,.08);
 }}
 
 .workspace {{
@@ -275,8 +284,10 @@ body {{
     width: 55px;
     height: 55px;
     border-radius: 17px;
-    background: #30394b;
-    color: #c0d0ff;
+    background: rgba(0,163,255,.12);
+    border: 1px solid rgba(0,163,255,.25);
+    box-shadow: 0 0 20px rgba(0,163,255,.15);
+    color: #38BDF8;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -291,26 +302,31 @@ body {{
 }}
 
 .welcome h1 span {{
-    color: #8ea5d8;
+    background: linear-gradient(90deg, #00A3FF, #39FF14);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 0 10px rgba(0,163,255,.18));
 }}
 
 .welcome-text {{
-    color: #9299a8;
+    color: #8FA3B8;
     font-size: 15px;
     line-height: 1.7;
     margin-bottom: 32px;
 }}
 
 .prompt-box {{
-    background: #22252d;
-    border: 1px solid #373b46;
+    background: #151F2B;
+    border: 1px solid #263647;
     border-radius: 15px;
     padding: 18px;
-    transition: border 0.2s;
+    transition: .2s;
 }}
 
 .prompt-box:hover {{
-    border-color: #596b93;
+    border-color: #00A3FF;
+    box-shadow: 0 0 18px rgba(0,163,255,.10);
 }}
 
 .prompt-box textarea {{
@@ -318,7 +334,7 @@ body {{
     background: transparent;
     border: none;
     outline: none;
-    color: #e4e7ec;
+    color: #EAF2F8;
     resize: none;
     font-size: 15px;
     font-family: inherit;
@@ -326,7 +342,7 @@ body {{
 }}
 
 .prompt-box textarea::placeholder {{
-    color: #737b89;
+    color: #64798D;
 }}
 
 .prompt-actions {{
@@ -336,25 +352,29 @@ body {{
 }}
 
 .prompt-tools {{
-    color: #8e96a5;
+    color: #8FA3B8;
     display: flex;
     gap: 18px;
     font-size: 13px;
 }}
 
 .send-button {{
-    background: #5269a8;
+    background: linear-gradient(135deg, #00A3FF, #38BDF8);
     border: none;
-    color: white;
+    color: #07111A;
     width: 38px;
     height: 38px;
     border-radius: 10px;
     cursor: pointer;
     font-size: 18px;
+    font-weight: bold;
+    box-shadow: 0 0 16px rgba(0,163,255,.25);
+    transition: .2s;
 }}
 
 .send-button:hover {{
-    background: #637bbd;
+    background: #39FF14;
+    box-shadow: 0 0 20px rgba(57,255,20,.30);
 }}
 
 .quick-actions {{
@@ -365,34 +385,37 @@ body {{
 }}
 
 .quick-card {{
-    background: #20232a;
-    border: 1px solid #2d313a;
+    background: #151F2B;
+    border: 1px solid #263647;
     border-radius: 12px;
     padding: 15px;
     cursor: pointer;
-    transition: 0.2s;
+    transition: .2s;
 }}
 
 .quick-card:hover {{
-    background: #292d36;
-    border-color: #465573;
+    background: #172635;
+    border-color: #00A3FF;
+    box-shadow: 0 0 15px rgba(0,163,255,.10);
+    transform: translateY(-2px);
 }}
 
 .quick-card-title {{
     font-size: 13px;
     font-weight: 600;
     margin-bottom: 6px;
+    color: #EAF2F8;
 }}
 
 .quick-card-desc {{
     font-size: 12px;
-    color: #858d9c;
+    color: #8FA3B8;
 }}
 
 .right-panel {{
     width: 290px;
-    border-left: 1px solid #2b2e36;
-    background: #1c1f26;
+    border-left: 1px solid #263647;
+    background: #101720;
     padding: 23px 18px;
     overflow-y: auto;
 }}
@@ -411,18 +434,25 @@ body {{
 
 .small-badge {{
     font-size: 11px;
-    color: #9299a8;
-    background: #292d36;
+    color: #38BDF8;
+    background: rgba(0,163,255,.08);
+    border: 1px solid rgba(0,163,255,.18);
     padding: 5px 8px;
     border-radius: 6px;
 }}
 
 .agent-card {{
-    background: #22252d;
-    border: 1px solid #30343e;
+    background: #151F2B;
+    border: 1px solid #263647;
     border-radius: 12px;
     padding: 14px;
     margin-bottom: 10px;
+    transition: .2s;
+}}
+
+.agent-card:hover {{
+    border-color: rgba(0,163,255,.35);
+    box-shadow: 0 0 12px rgba(0,163,255,.06);
 }}
 
 .agent-top {{
@@ -435,11 +465,12 @@ body {{
     width: 36px;
     height: 36px;
     border-radius: 10px;
-    background: #30394b;
+    background: rgba(0,163,255,.10);
+    border: 1px solid rgba(0,163,255,.20);
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #a9bce9;
+    color: #38BDF8;
 }}
 
 .agent-name {{
@@ -449,19 +480,19 @@ body {{
 
 .agent-description {{
     font-size: 11px;
-    color: #858d9c;
+    color: #8FA3B8;
     margin-top: 4px;
 }}
 
 .agent-status {{
     margin-left: auto;
     font-size: 10px;
-    color: #858d9c;
+    color: #39FF14;
 }}
 
 .divider {{
     height: 1px;
-    background: #2b2e36;
+    background: #263647;
     margin: 25px 0;
 }}
 
@@ -469,9 +500,9 @@ body {{
     display: flex;
     justify-content: space-between;
     padding: 10px 2px;
-    color: #aab1be;
+    color: #8FA3B8;
     font-size: 13px;
-    border-bottom: 1px solid #2b2e36;
+    border-bottom: 1px solid #263647;
 }}
 
 .activity-row {{
@@ -489,33 +520,35 @@ body {{
 }}
 
 .green {{
-    background: #72b594;
+    background: #39FF14;
+    box-shadow: 0 0 10px rgba(57,255,20,.4);
 }}
 
 .red {{
-    background: #d47a7a;
+    background: #FF5C5C;
+    box-shadow: 0 0 10px rgba(255,92,92,.2);
 }}
 
 .activity-title {{
     font-size: 12px;
-    color: #d0d4dc;
+    color: #D0DCE8;
 }}
 
 .activity-sub {{
     font-size: 11px;
-    color: #858d9c;
+    color: #8FA3B8;
     margin-top: 4px;
 }}
 
 .muted {{
-    color: #777f8f;
+    color: #64798D;
     font-size: 12px;
     padding: 10px 0;
 }}
 
 .bottom-bar {{
-    border-top: 1px solid #2b2e36;
-    background: #1b1e25;
+    border-top: 1px solid #263647;
+    background: #101720;
     padding: 12px 25px;
     display: flex;
     align-items: center;
@@ -525,11 +558,17 @@ body {{
 
 .bottom-item {{
     font-size: 12px;
-    color: #858d9c;
+    color: #8FA3B8;
+    cursor: pointer;
+    transition: .2s;
+}}
+
+.bottom-item:hover {{
+    color: #39FF14;
 }}
 
 .bottom-item.active {{
-    color: #c0d0ff;
+    color: #00A3FF;
 }}
 
 @media(max-width:1100px) {{
@@ -637,7 +676,7 @@ body {{
                 <div class="avatar">R</div>
                 <div class="profile-info">
                     <div style="font-size:13px;font-weight:600">RAHL</div>
-                    <div style="font-size:11px;color:#858d9c;margin-top:4px">AI Coding System</div>
+                    <div style="font-size:11px;color:#8FA3B8;margin-top:4px">AI Coding System</div>
                 </div>
             </div>
         </div>
