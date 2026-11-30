@@ -1,11 +1,13 @@
 import json
 import os
+import tempfile
 from http.server import BaseHTTPRequestHandler
 
 from storage.database import Database
 from interface.dashboard import Dashboard
 
-db = Database()
+db_path = os.path.join(tempfile.gettempdir(), "rahl_dashboard.db")
+db = Database(db_path)
 dashboard = Dashboard(db)
 
 
