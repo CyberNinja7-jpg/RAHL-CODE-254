@@ -550,33 +550,31 @@ body {{
 }}
 
 .prompt-box textarea::placeholder {{
-    color:#71869B;
+    color:#62778C;
 }}
 
 .prompt-actions {{
     display:flex;
     justify-content:space-between;
     align-items:center;
-    flex-wrap:wrap;
     gap:10px;
-}}
-
-.prompt-actions button {{
-    margin-top:10px;
+    flex-wrap:wrap;
 }}
 
 .quick-action {{
     background:#122131;
     border:1px solid var(--border);
-    color:#D7E6F5;
+    color:#DCEBFA;
     border-radius:10px;
-    padding:15px;
+    padding:16px;
     cursor:pointer;
     text-align:left;
+    font-size:13px;
 }}
 
 .quick-action:hover {{
     border-color:var(--blue);
+    color:var(--blue);
 }}
 
 .placeholder {{
@@ -888,17 +886,18 @@ function dashboardPage() {{
 
                 <div class="prompt-box">
 
-                    <textarea placeholder="Describe the application you want to build..."></textarea>
+                    <textarea
+                        placeholder="Describe what you want RAHL to create..."
+                    ></textarea>
 
                     <div class="prompt-actions">
 
                         <button class="top-button">
-                            + Attach
+                            + Attach Files
                         </button>
 
-                        <button class="primary-button"
-                                onclick="navigate('workspace')">
-                            Open Workspace →
+                        <button class="primary-button">
+                            ▶ Start Building
                         </button>
 
                     </div>
@@ -912,24 +911,19 @@ function dashboardPage() {{
         <div class="card">
 
             <div class="section-heading">
-                <h2>Quick Access</h2>
+                <h2>Quick Actions</h2>
             </div>
 
             <div class="grid">
 
                 <button class="quick-action"
                         onclick="navigate('projects')">
-                    📁 &nbsp; Projects
+                    📁 &nbsp; View Projects
                 </button>
 
                 <button class="quick-action"
                         onclick="navigate('agents')">
                     ◈ &nbsp; Agent Team
-                </button>
-
-                <button class="quick-action"
-                        onclick="navigate('deployment')">
-                    🚀 &nbsp; Deployment Center
                 </button>
 
                 <button class="quick-action"
@@ -951,7 +945,7 @@ function dashboardPage() {{
         </div>
 
         <div class="grid three-grid">
-            ${agentMiniCards()}
+            ${{agentMiniCards()}}
         </div>
 
     </div>
@@ -1126,9 +1120,9 @@ function agentMiniCards() {{
 
     return agents.map(agent => `
         <div class="agent-card">
-            <div class="agent-icon">${agent[1]}</div>
+            <div class="agent-icon">${{agent[1]}}</div>
             <div>
-                <h3>${agent[0]}</h3>
+                <h3>${{agent[0]}}</h3>
                 <p>Agent UI preview</p>
                 <span class="badge idle">PREVIEW</span>
             </div>
@@ -1162,19 +1156,19 @@ function agentsPage() {{
 
     <div class="grid agent-grid">
 
-        ${agents.map(agent => `
+        ${{agents.map(agent => `
             <div class="agent-card">
 
-                <div class="agent-icon">${agent[2]}</div>
+                <div class="agent-icon">${{agent[2]}}</div>
 
                 <div>
-                    <h3>${agent[0]}</h3>
-                    <p>${agent[1]}</p>
+                    <h3>${{agent[0]}}</h3>
+                    <p>${{agent[1]}}</p>
                     <span class="badge idle">UI PREVIEW</span>
                 </div>
 
             </div>
-        `).join("")}
+        `).join("")}}
 
     </div>
     `;
@@ -1286,12 +1280,12 @@ function genericPage(page) {{
     return `
     <div class="page-header">
         <div>
-            <h1>${pageTitles[page]}</h1>
+            <h1>${{pageTitles[page]}}</h1>
             <p>RAHL interface preview.</p>
         </div>
     </div>
 
-    ${content[page] || ""}
+    ${{content[page] || ""}}
     `;
 }}
 
