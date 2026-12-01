@@ -1,0 +1,4 @@
+{
+  "functions": { "api/index.py": { "includeFiles": "{interface,config,storage,agents,execution,security}/**" } },
+  "rewrites": [ { "source": "/(.*)", "destination": "/api/index" } ]
+}
