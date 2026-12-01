@@ -1,6 +1,9 @@
 """Choose which model/engine handles a given kind of request."""
+<<<<<<< HEAD
 import threading
 
+=======
+>>>>>>> 77e69b8b598dde4fbf7208e24cf1d16f445d645e
 from brain.response_engine import ResponseEngine, build_provider
 from brain.token_manager import TokenManager
 from config import settings
@@ -20,6 +23,7 @@ class ModelRouter:
         }
         self.token_manager = TokenManager()
         self._engines = {}
+<<<<<<< HEAD
         self._lock = threading.Lock()
 
     def engine(self, kind="default"):
@@ -29,6 +33,15 @@ class ModelRouter:
                 self._engines[kind] = ResponseEngine(
                     self.provider, self.models[kind], token_manager=self.token_manager)
             return self._engines[kind]
+=======
+
+    def engine(self, kind="default"):
+        kind = kind if kind in self.models else "default"
+        if kind not in self._engines:
+            self._engines[kind] = ResponseEngine(
+                self.provider, self.models[kind], token_manager=self.token_manager)
+        return self._engines[kind]
+>>>>>>> 77e69b8b598dde4fbf7208e24cf1d16f445d645e
 
     def describe(self):
         return {"provider": self.provider.name, "models": dict(self.models),

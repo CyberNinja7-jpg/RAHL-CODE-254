@@ -124,8 +124,7 @@ class TestDebugging(unittest.TestCase):
 
 class TestMemory(unittest.TestCase):
     def test_recall(self):
-        db = Database(":memory:"); self.addCleanup(db.close)
-        mm = MemoryManager(db, "p")
+        mm = MemoryManager(Database(":memory:"), "p")
         mm.remember("db", "the project uses PostgreSQL for storage")
         mm.remember("style", "use black formatting and type hints")
         self.assertIn("PostgreSQL", " ".join(mm.recall("which database storage")))
@@ -143,10 +142,8 @@ class TestTestingTools(Base):
 
 class TestAgentEndToEnd(Base):
     def make(self, script, preset="standard", plan=False):
-        self.db = Database(":memory:")
-        self.addCleanup(self.db.close)
         return Agent(provider=MockProvider(script), workspace=self.ws, preset=preset,
-                     plan=plan, db=self.db)
+                     plan=plan, db=Database(":memory:"))
 
     def test_full_loop(self):
         agent = self.make([
@@ -167,7 +164,7 @@ class TestAgentEndToEnd(Base):
             {"final": "ok"}], plan=True)
         r = agent.run("do it")
         self.assertTrue(r.success)
-        self.assertEqual(agent.tasks.summary(), {"completed": 2})
+        self.assertEqual(agent.tasks.summary(), {"done": 2})
 
     def test_permission_denied_is_audited(self):
         agent = self.make([

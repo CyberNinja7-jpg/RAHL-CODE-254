@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 """Orchestrator: the controlled loop that drives one agent (think -> check -> act -> observe).
 
 Provides: a task state machine, per-step checkpoints (pause / resume / crash recovery), cancellation,
@@ -6,15 +7,24 @@ approval gates, loop prevention, step and wall-clock budgets, and an audit trail
 import json
 import threading
 import time
+=======
+"""Coordinate reasoning, tools, permissions, logging and task tracking."""
+import json
+>>>>>>> 77e69b8b598dde4fbf7208e24cf1d16f445d645e
 import uuid
 from dataclasses import dataclass, field
 
 from brain import prompts
+<<<<<<< HEAD
 from config import settings
 from core.context_manager import ContextManager
 from core.loop_guard import LoopGuard
 from core.reasoning import Reasoner
 from core.task_manager import TaskState
+=======
+from core.context_manager import ContextManager
+from core.reasoning import Reasoner
+>>>>>>> 77e69b8b598dde4fbf7208e24cf1d16f445d645e
 from security.permission_manager import PermissionDenied
 from security.policy_engine import PolicyViolation
 from tools.tool_registry import ToolError
@@ -39,6 +49,7 @@ class RunResult:
     session_id: str
     steps: list = field(default_factory=list)
     error: str = ""
+<<<<<<< HEAD
     status: str = "completed"        # completed | failed | cancelled | paused
     elapsed: float = 0.0
 
@@ -51,6 +62,13 @@ class Orchestrator:
     def __init__(self, router, registry, permissions, policy, audit, tasks, sessions=None, max_steps=30,
                  on_event=None, checkpoints=None, approver=None, agent_name="main", max_seconds=None,
                  system_extra="", cancel_hooks=None, model_kind="default"):
+=======
+
+
+class Orchestrator:
+    def __init__(self, router, registry, permissions, policy, audit, tasks,
+                 sessions=None, max_steps=30, on_event=None):
+>>>>>>> 77e69b8b598dde4fbf7208e24cf1d16f445d645e
         self.router = router
         self.registry = registry
         self.permissions = permissions
@@ -60,6 +78,7 @@ class Orchestrator:
         self.sessions = sessions
         self.max_steps = max_steps
         self.on_event = on_event
+<<<<<<< HEAD
         self.checkpoints = checkpoints
         self.approver = approver                  # callable(info: dict) -> bool
         self.agent_name = agent_name
@@ -94,10 +113,15 @@ class Orchestrator:
     def _reset_control(self):
         self._pause.clear()
         self._cancel.clear()
+=======
+        self.reasoner = Reasoner(router)
+        self.stop_requested = False
+>>>>>>> 77e69b8b598dde4fbf7208e24cf1d16f445d645e
 
     def emit(self, kind, **data):
         if self.on_event:
             try:
+<<<<<<< HEAD
                 self.on_event(kind, dict(data, agent=self.agent_name))
             except Exception:
                 pass
@@ -132,12 +156,19 @@ class Orchestrator:
             return True, ""
         return False, f"NEEDS APPROVAL: {reason_text}. The action was not run. Choose another approach or ask the user."
 
+=======
+                self.on_event(kind, data)
+            except Exception:
+                pass
+
+>>>>>>> 77e69b8b598dde4fbf7208e24cf1d16f445d645e
     def execute_tool(self, decision, session_id):
         """Run one tool call. Returns (observation_text, ok)."""
         name, args = decision.tool, decision.args
         if name == BUILTIN_COMPLETE_STEP:
             task = self.tasks.complete_current(str(args.get("note", "")))
             self.tasks.start_next()
+<<<<<<< HEAD
             self.audit.log(self.agent_name, "complete_step", args, True, session_id)
             return (f"Marked step done: {task.title}" if task else "No active step."), True
         try:
@@ -174,16 +205,45 @@ class Orchestrator:
             label = goal if self.agent_name == "main" else f"[{self.agent_name}] {goal}"
             session_id = self.sessions.create(label[:500]) if self.sessions else uuid.uuid4().hex[:12]
         self._reset_control()
+=======
+            self.audit.log("agent", "complete_step", args, True, session_id)
+            return (f"Marked step done: {task.title}" if task else "No active step."), True
+        try:
+            result = self.registry.call(name, args, self.permissions)
+            self.audit.log("agent", f"tool:{name}", json.dumps(args, default=str)[:500], True, session_id)
+            return ("" if result is None else str(result)) or "(no output)", True
+        except (PermissionDenied, PolicyViolation) as e:
+            self.audit.log("agent", f"tool:{name}", f"DENIED: {e}", False, session_id)
+            return f"DENIED: {e}", False
+        except ToolError as e:
+            self.audit.log("agent", f"tool:{name}", f"bad call: {e}", False, session_id)
+            return f"ERROR: {e}", False
+        except Exception as e:  # tool bugs and runtime errors become observations
+            self.audit.log("agent", f"tool:{name}", f"error: {type(e).__name__}: {e}", True, session_id)
+            return f"ERROR: {type(e).__name__}: {e}", False
+
+    def run(self, goal, plan_steps=None, session_id=None, memory_context=""):
+        if session_id is None:
+            session_id = self.sessions.create(goal) if self.sessions else uuid.uuid4().hex[:12]
+        self.stop_requested = False
+>>>>>>> 77e69b8b598dde4fbf7208e24cf1d16f445d645e
         self.tasks.reset(session_id)
         steps = list(plan_steps or [])
         for s in (steps or [goal]):
             self.tasks.add(s)
         self.tasks.start_next()
+<<<<<<< HEAD
         ctx = ContextManager(self._system(), self.router.token_manager)
+=======
+
+        system = prompts.build_system(self.registry.describe(), self.policy.workspace)
+        ctx = ContextManager(system, self.router.token_manager)
+>>>>>>> 77e69b8b598dde4fbf7208e24cf1d16f445d645e
         first = f"Goal: {goal}"
         if steps:
             first += "\n\nPlan:\n" + "\n".join(f"{i}. {s}" for i, s in enumerate(steps, 1))
         if memory_context:
+<<<<<<< HEAD
             first += f"\n\n{context_label}:\n{memory_context}"
         ctx.add_user(first)
         state = {"goal": goal, "plan": steps, "step": 0, "bad_format": 0, "elapsed": 0.0}
@@ -249,6 +309,29 @@ class Orchestrator:
                 if state["bad_format"] >= 3:
                     return self._finish(session_id, "failed", "The model kept returning invalid replies.",
                                         records, "invalid format", ctx, state, started)
+=======
+            first += f"\n\nRelevant notes from memory:\n{memory_context}"
+        ctx.add_user(first)
+        self.audit.log("agent", "run_start", goal, True, session_id)
+
+        records, bad_format = [], 0
+        for number in range(1, self.max_steps + 1):
+            if self.stop_requested:
+                return self._finish(session_id, False, "Stopped by user.", records, "stopped")
+            try:
+                decision = self.reasoner.decide(ctx)
+            except Exception as e:
+                return self._finish(session_id, False, f"Model call failed: {e}", records, str(e))
+
+            if decision.error:
+                bad_format += 1
+                ctx.add_assistant(decision.raw)
+                ctx.add_user('Invalid reply: ' + decision.error + '. Reply with exactly one JSON object: '
+                             '{"thought": "...", "tool": "...", "args": {...}} or {"thought": "...", "final": "..."}.')
+                if bad_format >= 3:
+                    return self._finish(session_id, False, "The model kept returning invalid replies.",
+                                        records, "invalid format")
+>>>>>>> 77e69b8b598dde4fbf7208e24cf1d16f445d645e
                 continue
 
             ctx.add_assistant(decision.raw)
@@ -257,10 +340,15 @@ class Orchestrator:
 
             if decision.final is not None:
                 self.emit("final", text=decision.final)
+<<<<<<< HEAD
                 return self._finish(session_id, "completed", decision.final, records, "", ctx, state, started)
 
             state["step"] += 1
             number = state["step"]
+=======
+                return self._finish(session_id, True, decision.final, records)
+
+>>>>>>> 77e69b8b598dde4fbf7208e24cf1d16f445d645e
             self.emit("tool", number=number, thought=decision.thought, tool=decision.tool, args=decision.args)
             observation, ok = self.execute_tool(decision, session_id)
             records.append(StepRecord(number, decision.thought, decision.tool, decision.args, observation, ok))
@@ -268,6 +356,7 @@ class Orchestrator:
             ctx.add_observation(decision.tool, observation, ok)
             if self.sessions:
                 self.sessions.add_message(session_id, "user", observation[:4000])
+<<<<<<< HEAD
             verdict = guard.record(decision.tool, decision.args, ok, observation)
             self._checkpoint(ctx, state, session_id, f"step {number}", started)
             if verdict:
@@ -295,3 +384,15 @@ class Orchestrator:
         self.audit.log(self.agent_name, "run_end", f"{status}: {final[:300]}", status == "completed", session_id)
         return RunResult(success=status == "completed", final=final, session_id=session_id, steps=records,
                          error=error, status=status, elapsed=elapsed)
+=======
+
+        return self._finish(session_id, False, f"Reached the step limit ({self.max_steps}) without finishing.",
+                            records, "step limit")
+
+    def _finish(self, session_id, success, final, records, error=""):
+        self.tasks.finish_all(success, final if success else error)
+        if self.sessions:
+            self.sessions.set_status(session_id, "done" if success else "failed")
+        self.audit.log("agent", "run_end", final[:300], success, session_id)
+        return RunResult(success=success, final=final, session_id=session_id, steps=records, error=error)
+>>>>>>> 77e69b8b598dde4fbf7208e24cf1d16f445d645e

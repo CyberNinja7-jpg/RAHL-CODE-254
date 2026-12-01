@@ -17,11 +17,14 @@ def _load_env(path=BASE_DIR / ".env"):
 _load_env()
 
 
+<<<<<<< HEAD
 def _bool(name, default=False):
     v = os.getenv(name)
     return default if v is None or v == "" else v.strip().lower() in ("1", "true", "yes", "on")
 
 
+=======
+>>>>>>> 77e69b8b598dde4fbf7208e24cf1d16f445d645e
 def _int(name, default):
     try:
         return int(os.getenv(name, default))
@@ -46,6 +49,7 @@ CONTEXT_TOKEN_BUDGET = _int("RAHL_CONTEXT_BUDGET", 60000)
 MAX_STEPS = _int("RAHL_MAX_STEPS", 30)
 COMMAND_TIMEOUT = _int("RAHL_COMMAND_TIMEOUT", 60)
 PERMISSION_PRESET = os.getenv("RAHL_PERMISSIONS", "") or "standard"
+<<<<<<< HEAD
 
 # --- orchestration limits ---
 MAX_SECONDS = _int("RAHL_MAX_SECONDS", 1800)          # wall-clock budget per run
@@ -64,3 +68,5 @@ ALLOW_SENSITIVE = _bool("RAHL_ALLOW_SENSITIVE", False)            # let tools re
 # --- deployment (never runs without approval and the 'deploy' permission) ---
 DEPLOY_COMMAND = os.getenv("RAHL_DEPLOY_COMMAND", "")
 DEPLOY_VERIFY_COMMAND = os.getenv("RAHL_DEPLOY_VERIFY_COMMAND", "")
+=======
+>>>>>>> 77e69b8b598dde4fbf7208e24cf1d16f445d645e

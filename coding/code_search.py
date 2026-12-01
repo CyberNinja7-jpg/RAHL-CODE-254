@@ -23,8 +23,11 @@ class CodeSearch:
             for f in files:
                 if fnmatch.fnmatch(f, glob):
                     p = os.path.join(root, f)
+<<<<<<< HEAD
                     if not self.policy.allow_sensitive and self.policy.is_sensitive(f):
                         continue
+=======
+>>>>>>> 77e69b8b598dde4fbf7208e24cf1d16f445d645e
                     try:
                         if os.path.getsize(p) <= MAX_FILE_BYTES:
                             yield self.policy.resolve_path(p)

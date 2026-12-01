@@ -1,14 +1,24 @@
+<<<<<<< HEAD
 """Run shell commands inside the workspace: policy-checked, isolated, cancellable and logged."""
 import os
 import resource
 import signal
 import subprocess
 import threading
+=======
+"""Run shell commands inside the workspace and capture output."""
+import os
+import signal
+import subprocess
+>>>>>>> 77e69b8b598dde4fbf7208e24cf1d16f445d645e
 import time
 from dataclasses import dataclass
 
 from config import settings
+<<<<<<< HEAD
 from execution import boundary
+=======
+>>>>>>> 77e69b8b598dde4fbf7208e24cf1d16f445d645e
 
 MAX_OUTPUT = 20000
 
@@ -21,6 +31,7 @@ class CommandResult:
     stderr: str
     timed_out: bool
     duration: float
+<<<<<<< HEAD
     cancelled: bool = False
     cpu: float = 0.0
     backend: str = ""
@@ -29,6 +40,12 @@ class CommandResult:
     @property
     def ok(self):
         return self.returncode == 0 and not self.timed_out and not self.cancelled
+=======
+
+    @property
+    def ok(self):
+        return self.returncode == 0 and not self.timed_out
+>>>>>>> 77e69b8b598dde4fbf7208e24cf1d16f445d645e
 
     def to_text(self):
         parts = []
@@ -37,12 +54,16 @@ class CommandResult:
         if self.stderr.strip():
             parts.append("[stderr]\n" + self.stderr.rstrip())
         body = "\n".join(parts) or "(no output)"
+<<<<<<< HEAD
         if self.cancelled:
             status = "CANCELLED"
         elif self.timed_out:
             status = "TIMED OUT"
         else:
             status = f"exit code {self.returncode}"
+=======
+        status = "TIMED OUT" if self.timed_out else f"exit code {self.returncode}"
+>>>>>>> 77e69b8b598dde4fbf7208e24cf1d16f445d645e
         return f"{body}\n[{status}, {self.duration:.2f}s]"
 
 
@@ -53,6 +74,7 @@ def _clip(text):
     return text[:half] + "\n...[output truncated]...\n" + text[-half:]
 
 
+<<<<<<< HEAD
 def kill_group(proc, sig=signal.SIGKILL):
     try:
         os.killpg(proc.pid, sig)
@@ -147,3 +169,34 @@ class Terminal:
                 (self.session_id, time.time(), command[:2000], self.policy.relative(workdir), rc, duration, cpu,
                  int(timed_out), int(cancelled), self.backend, int(network), res.stdout[-4000:], res.stderr[-4000:]))
         return res
+=======
+class Terminal:
+    def __init__(self, policy, monitor=None):
+        self.policy = policy
+        self.monitor = monitor
+
+    def run(self, command, timeout=None, cwd=None, env_extra=None):
+        self.policy.check_command(command)
+        timeout = float(timeout or settings.COMMAND_TIMEOUT)
+        workdir = self.policy.resolve_path(cwd) if cwd else self.policy.workspace
+        env = os.environ.copy()
+        env.update(env_extra or {})
+        start = time.time()
+        proc = subprocess.Popen(command, shell=True, cwd=str(workdir), stdout=subprocess.PIPE,
+                                stderr=subprocess.PIPE, text=True, env=env, start_new_session=True)
+        timed_out = False
+        try:
+            out, err = proc.communicate(timeout=timeout)
+        except subprocess.TimeoutExpired:
+            timed_out = True
+            try:
+                os.killpg(proc.pid, signal.SIGKILL)
+            except (ProcessLookupError, PermissionError):
+                proc.kill()
+            out, err = proc.communicate()
+        result = CommandResult(command, proc.returncode if proc.returncode is not None else -1,
+                               _clip(out or ""), _clip(err or ""), timed_out, time.time() - start)
+        if self.monitor:
+            self.monitor.record(result)
+        return result
+>>>>>>> 77e69b8b598dde4fbf7208e24cf1d16f445d645e

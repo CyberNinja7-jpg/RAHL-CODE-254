@@ -30,7 +30,3 @@ class PermissionManager:
 
     def granted(self):
         return sorted(p.value for p in self._granted)
-
-    def restricted(self, allowed):
-        """A copy limited to the intersection of what is granted and what `allowed` lists (for specialist agents)."""
-        return PermissionManager(granted=self._granted & {Permission(a) for a in allowed})
