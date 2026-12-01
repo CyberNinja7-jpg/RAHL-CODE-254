@@ -1,7 +1,6 @@
 """Validate that a change meets its goal: syntax, required files, tests, custom commands."""
 import ast
 import os
-from pathlib import Path
 from dataclasses import dataclass, field
 
 from tools.filesystem import SKIP_DIRS
@@ -45,7 +44,7 @@ class ValidationEngine:
                     count += 1
                     full = os.path.join(root, f)
                     try:
-                        ast.parse(Path(full).read_text(encoding="utf-8", errors="replace"))
+                        ast.parse(open(full, encoding="utf-8", errors="replace").read())
                     except SyntaxError as e:
                         bad.append(f"{self.policy.relative(full)}:{e.lineno} {e.msg}")
         return CheckResult("python syntax", not bad, "; ".join(bad) or f"{count} files OK")

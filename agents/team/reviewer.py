@@ -23,5 +23,9 @@ real problem. Do not invent problems to look thorough."""),
     ('read_files', 'git'),
     model='plan',
     verdict='review',
+<<<<<<< HEAD
     parser=parse,
     summary='Independently reviews code quality (read-only)')
+=======
+    parser=parse)
+>>>>>>> de3e2e08183673b7df55545a31f9680fded6200f

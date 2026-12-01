@@ -13,5 +13,9 @@ created or changed and how you checked them."""),
     ('read_files', 'write_files', 'run_commands', 'git', 'install'),
     write_scope=('*',),
     exclusive=True,
+<<<<<<< HEAD
     model='code',
     summary='Writes and modifies code')
+=======
+    model='code')
+>>>>>>> de3e2e08183673b7df55545a31f9680fded6200f

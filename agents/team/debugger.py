@@ -13,5 +13,9 @@ the fix, and the command output that shows it now works."""),
     ('read_files', 'write_files', 'run_commands', 'git'),
     write_scope=('*',),
     exclusive=True,
+<<<<<<< HEAD
     model='code',
     summary='Investigates and fixes errors')
+=======
+    model='code')
+>>>>>>> de3e2e08183673b7df55545a31f9680fded6200f

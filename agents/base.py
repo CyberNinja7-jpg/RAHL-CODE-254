@@ -32,7 +32,10 @@ class Role:
     model: str = "default"           # which router kind to use (default/plan/code/fast)
     uses_model: bool = True
     verdict: str = ""                # "", "review" or "risk": the contract the final report must follow
+<<<<<<< HEAD
     summary: str = ""               # one line shown in the dashboard
+=======
+>>>>>>> de3e2e08183673b7df55545a31f9680fded6200f
     parser: Optional[Callable] = None  # this agent's own report parser (set in its own file)
 
     def parse(self, text):

@@ -5,11 +5,20 @@ from interface.dashboard import Dashboard
 
 HELP = """Commands:
   /help               show this help
+<<<<<<< HEAD
+=======
+<<<<<<< HEAD
+>>>>>>> de3e2e08183673b7df55545a31f9680fded6200f
   /build <goal>       multi-agent workflow: plan, build, test, repair, review, security, report
   /deploy <goal>      like /build, then deploy if configured, permitted AND you approve
   /resume <id>        resume an interrupted /build workflow by its id
   /agents             show the status of the specialist agents
   /index              show the project overview (languages, modules, frameworks, cycles)
+<<<<<<< HEAD
+=======
+=======
+>>>>>>> 77e69b8b598dde4fbf7208e24cf1d16f445d645e
+>>>>>>> de3e2e08183673b7df55545a31f9680fded6200f
   /plan <goal>        show the plan for a goal without running it
   /tools              list available tools
   /tasks              show the current task list
@@ -36,6 +45,10 @@ class ChatInterface:
             self.out("Plan:\n" + "\n".join(f"  {i}. {s}" for i, s in enumerate(data["steps"], 1)))
         elif kind == "tool":
             args = json.dumps(data["args"], default=str)
+<<<<<<< HEAD
+=======
+<<<<<<< HEAD
+>>>>>>> de3e2e08183673b7df55545a31f9680fded6200f
             who = "" if data.get("agent") in (None, "main") else f"({data['agent']}) "
             self.out(f"{who}[{data['number']}] {data['tool']} {args[:140]}" + (f"\n    # {data['thought']}" if data["thought"] else ""))
         elif kind == "phase":
@@ -44,6 +57,12 @@ class ChatInterface:
             self.out("   * " + kind.replace("_", " ") + ": " + ", ".join(f"{k}={str(v)[:60]}" for k, v in data.items() if k in ("role", "task", "error", "summary", "status", "to_role", "topic")))
         elif kind == "approval_needed":
             self.out(f"   ? approval needed: {data.get('tool')} - {data.get('reason')}")
+<<<<<<< HEAD
+=======
+=======
+            self.out(f"[{data['number']}] {data['tool']} {args[:140]}" + (f"\n    # {data['thought']}" if data["thought"] else ""))
+>>>>>>> 77e69b8b598dde4fbf7208e24cf1d16f445d645e
+>>>>>>> de3e2e08183673b7df55545a31f9680fded6200f
         elif kind == "observation":
             text = data["text"].strip().splitlines()
             preview = text[0][:140] if text else ""
@@ -64,6 +83,10 @@ class ChatInterface:
             return "Bye.", False
         if cmd == "help":
             return HELP, True
+<<<<<<< HEAD
+=======
+<<<<<<< HEAD
+>>>>>>> de3e2e08183673b7df55545a31f9680fded6200f
         if cmd in ("build", "deploy"):
             if not arg:
                 return f"Usage: /{cmd} <goal>", True
@@ -79,6 +102,11 @@ class ChatInterface:
             return co.render_board() if co else "(no multi-agent workflow has run yet)", True
         if cmd == "index":
             return self.agent.index.overview(), True
+<<<<<<< HEAD
+=======
+=======
+>>>>>>> 77e69b8b598dde4fbf7208e24cf1d16f445d645e
+>>>>>>> de3e2e08183673b7df55545a31f9680fded6200f
         if cmd == "plan":
             if not arg:
                 return "Usage: /plan <goal>", True

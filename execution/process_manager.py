@@ -1,10 +1,22 @@
+<<<<<<< HEAD
 """Start, track, read and stop long-running background processes (dev servers, watchers)."""
+=======
+<<<<<<< HEAD
+"""Start, track, read and stop long-running background processes (dev servers, watchers)."""
+=======
+"""Start, track and stop long-running background processes."""
+>>>>>>> 77e69b8b598dde4fbf7208e24cf1d16f445d645e
+>>>>>>> de3e2e08183673b7df55545a31f9680fded6200f
 import os
 import signal
 import subprocess
 import tempfile
 import time
 
+<<<<<<< HEAD
+=======
+<<<<<<< HEAD
+>>>>>>> de3e2e08183673b7df55545a31f9680fded6200f
 from config import settings
 from execution import boundary
 from execution.terminal import kill_group
@@ -32,6 +44,27 @@ class ProcessManager:
         self._next += 1
         self._procs[pid_id] = {"name": name or command[:40], "command": command, "proc": proc,
                                "log": log.name, "started": time.time(), "network": effective_net}
+<<<<<<< HEAD
+=======
+=======
+
+class ProcessManager:
+    def __init__(self, policy):
+        self.policy = policy
+        self._procs = {}
+        self._next = 1
+
+    def start(self, command, name=None):
+        self.policy.check_command(command)
+        log = tempfile.NamedTemporaryFile(prefix="rahl_proc_", suffix=".log", delete=False)
+        proc = subprocess.Popen(command, shell=True, cwd=str(self.policy.workspace), stdout=log,
+                                stderr=subprocess.STDOUT, start_new_session=True)
+        pid_id = self._next
+        self._next += 1
+        self._procs[pid_id] = {"name": name or command[:40], "command": command, "proc": proc,
+                               "log": log.name, "started": time.time()}
+>>>>>>> 77e69b8b598dde4fbf7208e24cf1d16f445d645e
+>>>>>>> de3e2e08183673b7df55545a31f9680fded6200f
         return pid_id
 
     def list(self):
@@ -39,6 +72,10 @@ class ProcessManager:
         for pid_id, info in self._procs.items():
             code = info["proc"].poll()
             rows.append({"id": pid_id, "name": info["name"], "pid": info["proc"].pid,
+<<<<<<< HEAD
+=======
+<<<<<<< HEAD
+>>>>>>> de3e2e08183673b7df55545a31f9680fded6200f
                          "running": code is None, "returncode": code, "network": info["network"],
                          "uptime": round(time.time() - info["started"], 1)})
         return rows
@@ -74,6 +111,35 @@ class ProcessManager:
             except subprocess.TimeoutExpired:
                 kill_group(proc, signal.SIGKILL)
                 proc.wait(timeout=5)
+<<<<<<< HEAD
+=======
+=======
+                         "running": code is None, "returncode": code,
+                         "uptime": round(time.time() - info["started"], 1)})
+        return rows
+
+    def output(self, pid_id, tail=2000):
+        info = self._procs[pid_id]
+        try:
+            with open(info["log"], "r", errors="replace") as f:
+                data = f.read()
+        except OSError:
+            return ""
+        return data[-tail:]
+
+    def stop(self, pid_id):
+        info = self._procs[pid_id]
+        if info["proc"].poll() is None:
+            try:
+                os.killpg(info["proc"].pid, signal.SIGTERM)
+                info["proc"].wait(timeout=5)
+            except (ProcessLookupError, subprocess.TimeoutExpired):
+                try:
+                    os.killpg(info["proc"].pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
+>>>>>>> 77e69b8b598dde4fbf7208e24cf1d16f445d645e
+>>>>>>> de3e2e08183673b7df55545a31f9680fded6200f
         return True
 
     def stop_all(self):

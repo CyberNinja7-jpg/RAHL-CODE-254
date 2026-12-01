@@ -85,18 +85,38 @@ class MockProvider(Provider):
     """Scripted provider for offline demos and tests."""
     name = "mock"
 
+<<<<<<< HEAD
+=======
+<<<<<<< HEAD
+>>>>>>> de3e2e08183673b7df55545a31f9680fded6200f
     def __init__(self, responses=None, responder=None):
         """responses: scripted replies in order. responder(system, messages) -> str|dict overrides them."""
         self.responses = list(responses or [])
         self.responder = responder
+<<<<<<< HEAD
+=======
+=======
+    def __init__(self, responses=None):
+        self.responses = list(responses or [])
+>>>>>>> 77e69b8b598dde4fbf7208e24cf1d16f445d645e
+>>>>>>> de3e2e08183673b7df55545a31f9680fded6200f
         self.calls = []
 
     def complete(self, system, messages, model, max_tokens):
         self.calls.append({"system": system, "messages": [dict(m) for m in messages], "model": model})
+<<<<<<< HEAD
+=======
+<<<<<<< HEAD
+>>>>>>> de3e2e08183673b7df55545a31f9680fded6200f
         if self.responder is not None:
             r = self.responder(system, messages)
             if r is not None:
                 return r if isinstance(r, str) else json.dumps(r)
+<<<<<<< HEAD
+=======
+=======
+>>>>>>> 77e69b8b598dde4fbf7208e24cf1d16f445d645e
+>>>>>>> de3e2e08183673b7df55545a31f9680fded6200f
         if self.responses:
             r = self.responses.pop(0)
             return r if isinstance(r, str) else json.dumps(r)

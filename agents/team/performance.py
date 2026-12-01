@@ -9,5 +9,9 @@ ROLE = Role(
 entry points (several runs) and analyze_file for complexity hot-spots. You are read-only: recommend concrete changes,
 ranked by measured impact, and say plainly when something was not measured. Report numbers, not impressions."""),
     COMMON_READ + ('measure_command', 'run_command', 'run_python_sandboxed'),
+<<<<<<< HEAD
     ('read_files', 'run_commands'),
     summary='Measures and analyses performance (read-only)')
+=======
+    ('read_files', 'run_commands'),)
+>>>>>>> de3e2e08183673b7df55545a31f9680fded6200f

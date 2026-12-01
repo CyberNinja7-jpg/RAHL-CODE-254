@@ -12,5 +12,9 @@ run_tests printed it. Report: tests added, the run result, and any failures with
     COMMON_READ + ('write_file', 'append_file', 'edit_file', 'make_dir', 'generate_tests', 'run_tests', 'run_command', 'run_python_sandboxed', 'validate_project', 'propose_tests', 'test_history', 'diagnose_error'),
     ('read_files', 'write_files', 'run_commands'),
     write_scope=('tests/*', 'test/*', 'test_*.py', '*_test.py', '*.test.js', '*.spec.js', '*.test.ts', '*.spec.ts', 'conftest.py', '*_test.go'),
+<<<<<<< HEAD
     exclusive=True,
     summary='Writes and runs tests, records real results')
+=======
+    exclusive=True)
+>>>>>>> de3e2e08183673b7df55545a31f9680fded6200f

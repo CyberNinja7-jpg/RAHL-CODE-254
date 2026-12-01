@@ -10,7 +10,7 @@ class FileSystemTool:
         self.policy = policy
 
     def read_file(self, path, start=None, end=None):
-        p = self.policy.resolve_path(path, purpose="read")
+        p = self.policy.resolve_path(path)
         if not p.is_file():
             raise FileNotFoundError(f"{path} is not a file")
         data = p.read_bytes()

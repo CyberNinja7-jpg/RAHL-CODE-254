@@ -8,8 +8,16 @@ class Permission(str, Enum):
     RUN_COMMANDS = "run_commands"
     NETWORK = "network"
     GIT = "git"
+<<<<<<< HEAD
     INSTALL = "install"    # install dependencies (needs network)
     DEPLOY = "deploy"      # run the configured deployment command
+=======
+<<<<<<< HEAD
+    INSTALL = "install"    # install dependencies (needs network)
+    DEPLOY = "deploy"      # run the configured deployment command
+=======
+>>>>>>> 77e69b8b598dde4fbf7208e24cf1d16f445d645e
+>>>>>>> de3e2e08183673b7df55545a31f9680fded6200f
 
 
 PRESETS = {
@@ -34,6 +42,10 @@ BLOCKED_COMMAND_PATTERNS = [
     r"\bchmod\s+-R\s+0?777\s+/",
     r"\bkill\s+-9\s+-1\b",
 ]
+<<<<<<< HEAD
+=======
+<<<<<<< HEAD
+>>>>>>> de3e2e08183673b7df55545a31f9680fded6200f
 
 # Files the agent must not read through its tools unless RAHL_ALLOW_SENSITIVE=true.
 SENSITIVE_PATH_PATTERNS = [
@@ -73,3 +85,8 @@ APPROVAL_COMMAND_PATTERNS = [
     r"\bterraform\s+(apply|destroy)\b", r"\bhelm\s+(install|upgrade|uninstall)\b",
     r"\bdrop\s+(table|database)\b", r"\brm\s+-[a-z]*r",
 ]
+<<<<<<< HEAD
+=======
+=======
+>>>>>>> 77e69b8b598dde4fbf7208e24cf1d16f445d645e
+>>>>>>> de3e2e08183673b7df55545a31f9680fded6200f

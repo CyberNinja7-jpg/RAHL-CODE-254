@@ -28,5 +28,9 @@ RISKS: <the main risks>"""),
     ('read_files', 'write_files'),
     write_scope=('docs/*', '*.md'),
     model='plan',
+<<<<<<< HEAD
     parser=parse,
     summary='Plans software architecture and technology choices')
+=======
+    parser=parse)
+>>>>>>> de3e2e08183673b7df55545a31f9680fded6200f

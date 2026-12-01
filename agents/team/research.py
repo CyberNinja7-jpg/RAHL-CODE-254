@@ -11,5 +11,9 @@ use what you know, clearly marked as unverified). Save useful notes to docs/rese
 recommendations with sources; separate verified facts from assumptions."""),
     COMMON_READ + ('python_doc', 'web_search', 'fetch_url', 'write_file', 'remember'),
     ('read_files', 'write_files', 'network'),
+<<<<<<< HEAD
     write_scope=('docs/research/*',),
     summary='Researches technical solutions')
+=======
+    write_scope=('docs/research/*',))
+>>>>>>> de3e2e08183673b7df55545a31f9680fded6200f

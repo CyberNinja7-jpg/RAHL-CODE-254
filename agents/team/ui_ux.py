@@ -11,5 +11,9 @@ and fix what it reports. You may edit only front-end files. Report what changed 
     COMMON_READ + ('write_file', 'edit_file', 'insert_lines', 'delete_lines', 'make_dir', 'accessibility_scan'),
     ('read_files', 'write_files'),
     write_scope=('*.html', '*.htm', '*.css', '*.scss', '*.js', '*.jsx', '*.ts', '*.tsx', '*.vue', '*.svelte', 'static/*', 'templates/*', 'public/*', 'assets/*'),
+<<<<<<< HEAD
     exclusive=True,
     summary='Builds interfaces and checks accessibility')
+=======
+    exclusive=True)
+>>>>>>> de3e2e08183673b7df55545a31f9680fded6200f

@@ -6,6 +6,10 @@ from coding.code_analyzer import CodeAnalyzer
 from coding.code_editor import CodeEditor
 from coding.code_generator import CodeGenerator
 from coding.code_search import CodeSearch
+<<<<<<< HEAD
+=======
+<<<<<<< HEAD
+>>>>>>> de3e2e08183673b7df55545a31f9680fded6200f
 from coding.project_index import ProjectIndex
 from coding.project_mapper import ProjectMapper
 from config import settings
@@ -17,6 +21,14 @@ from agents.coordinator import Coordinator
 from agents.memory_agent import MemoryAgent
 from agents.specialist import AgentContext
 from core.checkpoint import CheckpointStore
+<<<<<<< HEAD
+=======
+=======
+from coding.project_mapper import ProjectMapper
+from config import settings
+from config.permissions import Permission
+>>>>>>> 77e69b8b598dde4fbf7208e24cf1d16f445d645e
+>>>>>>> de3e2e08183673b7df55545a31f9680fded6200f
 from core.orchestrator import Orchestrator
 from core.planner import Planner
 from core.task_manager import TaskManager
@@ -33,29 +45,64 @@ from research.web_researcher import WebResearcher
 from security.audit_logger import AuditLogger
 from security.permission_manager import PermissionManager
 from security.policy_engine import PolicyEngine
+<<<<<<< HEAD
+=======
+<<<<<<< HEAD
+>>>>>>> de3e2e08183673b7df55545a31f9680fded6200f
 from security.scanner import SecurityScanner
 from storage.database import Database
 from storage.session_store import SessionStore
 from testing.accessibility import AccessibilityScanner
 from testing.test_generator import TestGenerator
 from testing.test_lab import TestLab
+<<<<<<< HEAD
+=======
+=======
+from storage.database import Database
+from storage.session_store import SessionStore
+from testing.test_generator import TestGenerator
+>>>>>>> 77e69b8b598dde4fbf7208e24cf1d16f445d645e
+>>>>>>> de3e2e08183673b7df55545a31f9680fded6200f
 from testing.test_runner import TestRunner
 from testing.validation_engine import ValidationEngine
 from tools.browser_tool import BrowserTool
 from tools.filesystem import FileSystemTool
 from tools.git_tool import GitTool
+<<<<<<< HEAD
+=======
+<<<<<<< HEAD
+>>>>>>> de3e2e08183673b7df55545a31f9680fded6200f
 from tools.deploy_tool import DeployTool
 from tools.terminal_tool import TerminalTool
 from tools.tool_registry import ToolRegistry
 
 R, W, X, N, G, I, D = (Permission.READ_FILES, Permission.WRITE_FILES, Permission.RUN_COMMANDS,
                        Permission.NETWORK, Permission.GIT, Permission.INSTALL, Permission.DEPLOY)
+<<<<<<< HEAD
+=======
+=======
+from tools.terminal_tool import TerminalTool
+from tools.tool_registry import ToolRegistry
+
+R, W, X, N, G = (Permission.READ_FILES, Permission.WRITE_FILES, Permission.RUN_COMMANDS,
+                 Permission.NETWORK, Permission.GIT)
+>>>>>>> 77e69b8b598dde4fbf7208e24cf1d16f445d645e
+>>>>>>> de3e2e08183673b7df55545a31f9680fded6200f
 
 
 class Agent:
     def __init__(self, provider=None, workspace=None, preset=None, plan=True, on_event=None,
+<<<<<<< HEAD
                  db=None, project="default", max_steps=None, load_plugins=True, approver=None,
                  max_seconds=None):
+=======
+<<<<<<< HEAD
+                 db=None, project="default", max_steps=None, load_plugins=True, approver=None,
+                 max_seconds=None):
+=======
+                 db=None, project="default", max_steps=None, load_plugins=True):
+>>>>>>> 77e69b8b598dde4fbf7208e24cf1d16f445d645e
+>>>>>>> de3e2e08183673b7df55545a31f9680fded6200f
         self.workspace = Path(workspace or settings.WORKSPACE_DIR)
         self.plan_enabled = plan
         self.on_event = on_event
@@ -66,18 +113,38 @@ class Agent:
         self.sessions = SessionStore(self.db)
         self.router = ModelRouter(provider=provider)
         self.monitor = ExecutionMonitor()
+<<<<<<< HEAD
+=======
+<<<<<<< HEAD
+>>>>>>> de3e2e08183673b7df55545a31f9680fded6200f
         self.terminal = Terminal(self.policy, self.monitor, db=self.db)
         self.processes = ProcessManager(self.policy, db=self.db)
         self.checkpoints = CheckpointStore(self.db)
         self.approver = approver
+<<<<<<< HEAD
+=======
+=======
+        self.terminal = Terminal(self.policy, self.monitor)
+        self.processes = ProcessManager(self.policy)
+>>>>>>> 77e69b8b598dde4fbf7208e24cf1d16f445d645e
+>>>>>>> de3e2e08183673b7df55545a31f9680fded6200f
         self.memory = MemoryManager(self.db, project)
         self.tasks = TaskManager(self.db)
         self.planner = Planner(self.router)
         self.researcher = WebResearcher()
+<<<<<<< HEAD
+=======
+<<<<<<< HEAD
+>>>>>>> de3e2e08183673b7df55545a31f9680fded6200f
         self.index = ProjectIndex(self.db, self.policy)
         self.lab = TestLab(self.db, self.terminal, self.policy)
         self.scanner = SecurityScanner(self.policy, self.index)
         self.a11y = AccessibilityScanner(self.policy)
+<<<<<<< HEAD
+=======
+=======
+>>>>>>> 77e69b8b598dde4fbf7208e24cf1d16f445d645e
+>>>>>>> de3e2e08183673b7df55545a31f9680fded6200f
         self.registry = ToolRegistry()
         self._register_tools()
         self.plugins = PluginManager()
@@ -85,9 +152,19 @@ class Agent:
             self.plugins.load_all(self.registry, self)
         self.orchestrator = Orchestrator(
             self.router, self.registry, self.permissions, self.policy, self.audit, self.tasks,
+<<<<<<< HEAD
             sessions=self.sessions, max_steps=max_steps or settings.MAX_STEPS, on_event=self._emit,
             checkpoints=self.checkpoints, approver=self.approver, max_seconds=max_seconds,
             cancel_hooks=[self.terminal.cancel_all, self.processes.stop_all])
+=======
+<<<<<<< HEAD
+            sessions=self.sessions, max_steps=max_steps or settings.MAX_STEPS, on_event=self._emit,
+            checkpoints=self.checkpoints, approver=self.approver, max_seconds=max_seconds,
+            cancel_hooks=[self.terminal.cancel_all, self.processes.stop_all])
+=======
+            sessions=self.sessions, max_steps=max_steps or settings.MAX_STEPS, on_event=self._emit)
+>>>>>>> 77e69b8b598dde4fbf7208e24cf1d16f445d645e
+>>>>>>> de3e2e08183673b7df55545a31f9680fded6200f
         self.last_result = None
 
     # ---- events -------------------------------------------------------
@@ -149,6 +226,10 @@ class Agent:
         reg.register("run_python_sandboxed", lambda code, timeout=10: sandbox.run_python(code, float(timeout)).to_text(),
                      "Run a Python snippet in an isolated, resource-limited sandbox.",
                      {"code": "python source", "timeout": "seconds"}, ["code"], X)
+<<<<<<< HEAD
+=======
+<<<<<<< HEAD
+>>>>>>> de3e2e08183673b7df55545a31f9680fded6200f
         reg.register("run_tests", lambda path=".", category="unit": self.lab.run(path, category).to_text(),
                      "Run the test suite for real (pytest/unittest/go/npm) and record the result as evidence.",
                      {"path": "test file or dir", "category": "unit|integration|regression|api|ui"}, [], X)
@@ -191,6 +272,13 @@ class Agent:
         reg.register("measure_command", self.measure_command,
                      "Time a command several times: wall time (min/median/max) and CPU.",
                      {"command": "shell command", "runs": "repetitions (default 5)"}, ["command"], X)
+<<<<<<< HEAD
+=======
+=======
+        reg.register("run_tests", lambda path=".": runner.run(path).to_text(),
+                     "Run the test suite (pytest or unittest).", {"path": "test file or dir"}, [], X)
+>>>>>>> 77e69b8b598dde4fbf7208e24cf1d16f445d645e
+>>>>>>> de3e2e08183673b7df55545a31f9680fded6200f
         reg.register("generate_tests", testgen.generate, "Create a test file for a Python module.",
                      {"path": "module path", "use_model": "true to have the model write them"}, ["path"], W)
         reg.register("validate_project", lambda expected_files="", run_tests=False: validator.validate(
@@ -207,6 +295,10 @@ class Agent:
                      {"path": "file path", "error": "error output"}, ["path", "error"], W)
         reg.register("generate_code", generator.generate, "Have the model write a new file from a spec.",
                      {"spec": "what the code must do", "path": "target file"}, ["spec", "path"], W)
+<<<<<<< HEAD
+=======
+<<<<<<< HEAD
+>>>>>>> de3e2e08183673b7df55545a31f9680fded6200f
         deployer = DeployTool(pol, self.terminal)
         self.deployer = deployer
         reg.register("install_dependencies", deployer.install_dependencies,
@@ -215,6 +307,11 @@ class Agent:
         reg.register("deploy", deployer.deploy,
                      "Run the configured deployment command and its verification step. Always needs approval.",
                      {}, [], D, always_ask=True)
+<<<<<<< HEAD
+=======
+=======
+>>>>>>> 77e69b8b598dde4fbf7208e24cf1d16f445d645e
+>>>>>>> de3e2e08183673b7df55545a31f9680fded6200f
         reg.register("git_status", git.status, "git status.", {}, [], G)
         reg.register("git_diff", git.diff, "git diff.", {"path": "optional file", "staged": "true/false"}, [], G)
         reg.register("git_log", git.log, "Recent commits.", {"n": "count"}, [], G)
@@ -232,6 +329,10 @@ class Agent:
         reg.register("recall", self.memory.recall_text, "Search stored memory.",
                      {"query": "what to look for"}, ["query"], None)
 
+<<<<<<< HEAD
+=======
+<<<<<<< HEAD
+>>>>>>> de3e2e08183673b7df55545a31f9680fded6200f
     def measure_command(self, command, runs=5):
         runs = max(1, min(int(runs), 20))
         res = [self.terminal.run(command, timeout=60) for _ in range(runs)]
@@ -261,6 +362,11 @@ class Agent:
                                                                           self.processes.stop_all], **kw)
         return self.coordinator
 
+<<<<<<< HEAD
+=======
+=======
+>>>>>>> 77e69b8b598dde4fbf7208e24cf1d16f445d645e
+>>>>>>> de3e2e08183673b7df55545a31f9680fded6200f
     # ---- running ------------------------------------------------------
     def make_plan(self, goal):
         steps = self.planner.plan(goal)
@@ -272,15 +378,29 @@ class Agent:
         steps = self.make_plan(goal) if use_plan else []
         if len(steps) <= 1:
             steps = []
+<<<<<<< HEAD
+=======
+<<<<<<< HEAD
+>>>>>>> de3e2e08183673b7df55545a31f9680fded6200f
         self.terminal.reset_cancel()
         sid = self.sessions.create(goal)
         self.terminal.session_id = sid
         result = self.orchestrator.run(goal, plan_steps=steps, session_id=sid,
                                        memory_context=self.memory.context_for(goal))
+<<<<<<< HEAD
+=======
+=======
+        result = self.orchestrator.run(goal, plan_steps=steps, memory_context=self.memory.context_for(goal))
+>>>>>>> 77e69b8b598dde4fbf7208e24cf1d16f445d645e
+>>>>>>> de3e2e08183673b7df55545a31f9680fded6200f
         self.memory.record_run(goal, result.final, result.success)
         self.last_result = result
         return result
 
+<<<<<<< HEAD
+=======
+<<<<<<< HEAD
+>>>>>>> de3e2e08183673b7df55545a31f9680fded6200f
     def build(self, goal, deploy=False, workflow_id=None):
         """Multi-agent workflow: plan, build, test, repair, review, secure, report (and deploy when approved)."""
         from core.workflow import DevelopmentWorkflow
@@ -313,3 +433,10 @@ class Agent:
 
     def stop(self):
         self.cancel()
+<<<<<<< HEAD
+=======
+=======
+    def stop(self):
+        self.orchestrator.stop_requested = True
+>>>>>>> 77e69b8b598dde4fbf7208e24cf1d16f445d645e
+>>>>>>> de3e2e08183673b7df55545a31f9680fded6200f

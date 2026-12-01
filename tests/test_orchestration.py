@@ -30,9 +30,7 @@ class TestStateMachine(unittest.TestCase):
         self.assertGreaterEqual(len(t.history), 6)
 
     def test_dependencies_retry_and_snapshot(self):
-        db = Database(":memory:")
-        self.addCleanup(db.close)
-        tm = TaskManager(db)
+        tm = TaskManager(Database(":memory:"))
         a = tm.add("a"); b = tm.add("b", depends_on=[a.id]); c = tm.add("c", depends_on=[b.id])
         self.assertEqual([t.title for t in tm.ready()], ["a"])
         tm.start(a); tm.fail(a, "boom")
@@ -42,8 +40,6 @@ class TestStateMachine(unittest.TestCase):
         self.assertEqual([t.title for t in tm.ready()], ["b"])
         snap = tm.snapshot()
         tm2 = TaskManager(); tm2.restore(snap)
-        if getattr(tm2, "db", None) is not None:
-            self.addCleanup(tm2.db.close)
         self.assertEqual([t.state for t in tm2.all()], [t.state for t in tm.all()])
         self.assertEqual(tm2.progress()["completed"], 1)
 

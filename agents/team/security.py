@@ -23,5 +23,9 @@ one '- file:line problem -> fix' bullet per confirmed finding."""),
     ('read_files',),
     model='plan',
     verdict='risk',
+<<<<<<< HEAD
     parser=parse,
     summary='Reviews security risks (read-only)')
+=======
+    parser=parse)
+>>>>>>> de3e2e08183673b7df55545a31f9680fded6200f

@@ -16,6 +16,10 @@ class Decision:
 
 
 class Reasoner:
+<<<<<<< HEAD
+=======
+<<<<<<< HEAD
+>>>>>>> de3e2e08183673b7df55545a31f9680fded6200f
     def __init__(self, router, kind="default"):
         self.router = router
         self.kind = kind
@@ -23,6 +27,17 @@ class Reasoner:
     def decide(self, context):
         system, messages = context.build()
         raw = self.router.engine(self.kind).complete(system, messages)
+<<<<<<< HEAD
+=======
+=======
+    def __init__(self, router):
+        self.router = router
+
+    def decide(self, context):
+        system, messages = context.build()
+        raw = self.router.engine("default").complete(system, messages)
+>>>>>>> 77e69b8b598dde4fbf7208e24cf1d16f445d645e
+>>>>>>> de3e2e08183673b7df55545a31f9680fded6200f
         return self.parse(raw)
 
     @staticmethod
