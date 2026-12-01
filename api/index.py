@@ -1,5 +1,4 @@
-<<<<<<< HEAD
-"""Serverless entry point (e.g. Vercel). Read-only dashboard: no agent is attached, so builds are disabled.
+"""Serverless entry point (Vercel). Read-only dashboard: no agent is attached, so builds are disabled.
 The database lives in the temp directory, which is empty on a fresh instance. Run `python3 main.py --dashboard`
 locally to see real data and to start builds."""
 import os
@@ -14,41 +13,25 @@ from storage.database import Database              # noqa: E402
 
 _dash = Dashboard(Database(os.path.join(tempfile.gettempdir(), "rahl_dashboard.db")),
                   workspace=tempfile.gettempdir())
-_Impl = _dash.make_handler()
-
-
-class handler(_Impl, BaseHTTPRequestHandler):
-    pass
-=======
-import json
-import os
-import tempfile
-from http.server import BaseHTTPRequestHandler
-
-from storage.database import Database
-from interface.dashboard import Dashboard
-
-db_path = os.path.join(tempfile.gettempdir(), "rahl_dashboard.db")
-db = Database(db_path)
-dashboard = Dashboard(db)
 
 
 class handler(BaseHTTPRequestHandler):
+    def _serve(self, method):
+        n = int(self.headers.get("Content-Length") or 0) if method == "POST" else 0
+        code, ctype, data = _dash.respond(method, self.path, self.headers, self.rfile.read(min(n, 20000)) if n else b"")
+        self.send_response(code)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(len(data)))
+        for k, v in _dash.SECURITY_HEADERS.items():
+            self.send_header(k, v)
+        self.end_headers()
+        self.wfile.write(data)
 
     def do_GET(self):
-        if self.path.startswith("/api/state"):
-            body = json.dumps(dashboard.state(), default=str).encode()
-            content_type = "application/json"
-        else:
-            body = dashboard.render_html().encode()
-            content_type = "text/html; charset=utf-8"
+        self._serve("GET")
 
-        self.send_response(200)
-        self.send_header("Content-Type", content_type)
-        self.send_header("Content-Length", str(len(body)))
-        self.end_headers()
-        self.wfile.write(body)
+    def do_POST(self):
+        self._serve("POST")
 
     def log_message(self, *args):
         pass
->>>>>>> de3e2e08183673b7df55545a31f9680fded6200f
